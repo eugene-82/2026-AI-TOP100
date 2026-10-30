@@ -1,0 +1,118 @@
+"""카카오톡 봇 웹훅 서버 (AI_TOP_100 예선용 템플릿)
+
+흐름: 웹훅 수신 → 즉시 204 응답(1초 규칙) → 백그라운드에서 답변 생성 → 메시지 콜백 API로 답장
+대회 당일에는 generate_reply() 안만 바꾸면 된다.
+"""
+import asyncio
+import logging
+import os
+
+import httpx
+from fastapi import FastAPI, Request, Response
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger("bot")
+
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+# 웹훅 등록 시 커스텀 헤더를 설정했다면 같은 이름/값을 환경변수로 넣는다 (선택)
+WEBHOOK_HEADER_NAME = os.getenv("WEBHOOK_HEADER_NAME", "")
+WEBHOOK_HEADER_VALUE = os.getenv("WEBHOOK_HEADER_VALUE", "")
+
+CALLBACK_URL = "https://kapi.kakao.com/v1/bot/callback"
+OP_DISPATCH = 0
+REPLY_TIMEOUT_SEC = 240      # 콜백 토큰 만료(5분) 전에 반드시 답장하도록 여유를 둠
+MAX_BUBBLE_CHARS = 1000      # 말풍선 하나에 너무 긴 글이 들어가지 않도록 분할
+MAX_BUBBLES = 3
+
+app = FastAPI()
+_tasks: set[asyncio.Task] = set()   # 백그라운드 작업이 GC로 사라지지 않게 참조 보관
+_seen_ids: set = set()              # 같은 이벤트 중복 처리 방지
+
+
+# ─────────────────────────────────────────────
+# 대회 당일 여기만 수정: 사용자 메시지 → 답변 텍스트
+# d 에는 content, botUserKey(사용자 식별), botGroupKey(채팅방 식별) 등이 들어 있다.
+# ─────────────────────────────────────────────
+async def generate_reply(text: str, d: dict) -> str:
+    return f"echo: {text}"
+
+
+@app.get("/")
+async def health() -> dict:
+    return {"ok": True}
+
+
+@app.post("/webhook")
+async def webhook(request: Request) -> Response:
+    if WEBHOOK_HEADER_NAME and request.headers.get(WEBHOOK_HEADER_NAME) != WEBHOOK_HEADER_VALUE:
+        log.warning("custom header mismatch — rejected")
+        return Response(status_code=401)
+
+    try:
+        payload = await request.json()
+    except Exception:
+        return Response(status_code=204)
+
+    op, t, d = payload.get("op"), payload.get("t"), payload.get("d") or {}
+    log.info("event op=%s t=%s", op, t)
+
+    if op == OP_DISPATCH and t == "MESSAGE_CREATE" and d.get("callbackToken"):
+        event_id = d.get("id")
+        if event_id is not None and event_id in _seen_ids:
+            return Response(status_code=204)
+        if event_id is not None:
+            _seen_ids.add(event_id)
+            if len(_seen_ids) > 5000:
+                _seen_ids.clear()
+        task = asyncio.create_task(handle_message(d))
+        _tasks.add(task)
+        task.add_done_callback(_tasks.discard)
+
+    # 처리 완료를 기다리지 않고 바로 응답 (1초 이내 2xx 규칙)
+    return Response(status_code=204)
+
+
+async def handle_message(d: dict) -> None:
+    text = d.get("content", "")
+    token = d["callbackToken"]
+    log.info("MESSAGE_CREATE user=%s content=%s", d.get("botUserKey"), text[:100])
+    try:
+        reply = await asyncio.wait_for(generate_reply(text, d), timeout=REPLY_TIMEOUT_SEC)
+    except asyncio.TimeoutError:
+        log.error("generate_reply timeout")
+        reply = "처리 시간이 길어지고 있어요. 잠시 후 다시 시도해 주세요."
+    except Exception:
+        log.exception("generate_reply failed")
+        reply = "일시적인 오류가 발생했어요. 다시 시도해 주세요."
+    await send_callback(token, reply or "(빈 응답)")
+
+
+def to_outputs(text: str) -> list[dict]:
+    chunks = [text[i:i + MAX_BUBBLE_CHARS] for i in range(0, len(text), MAX_BUBBLE_CHARS)][:MAX_BUBBLES]
+    return [{"simpleText": {"text": c}} for c in chunks]
+
+
+async def send_callback(callback_token: str, text: str) -> None:
+    body = {"skillResponse": {"version": "2.0", "template": {"outputs": to_outputs(text)}}}
+    headers = {
+        "Authorization": f"KakaoAK {BOT_TOKEN}",
+        "X-Bot-Callback-Token": callback_token,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.post(CALLBACK_URL, json=body, headers=headers)
+        if resp.status_code != 200:
+            log.error("callback failed — %d %s", resp.status_code, resp.text)
+        else:
+            log.info("callback ok")
+    except Exception:
+        log.exception("callback request error")
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    if not BOT_TOKEN:
+        log.warning("BOT_TOKEN 환경변수가 비어 있습니다")
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run(app, host="0.0.0.0", port=port)
