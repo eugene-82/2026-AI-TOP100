@@ -28,4 +28,3 @@ CLAUDE_REVIEW_HANDOFF.md의 그래프/계약 표 참조. SDK가 Tool Calling을 
 환경변수로 실제 키/모델/단가 설정(채팅에 비밀값 입력 금지), live_probe 소규모 실행, 대회 API 및 카카오 공식 문서 제공, Claude 읽기 전용 검수. 이들 검증 후 구체적 커밋/환경변수/롤백을 검토하여 배포 승인. 운영 장애 시 AGENT_ENABLED=false로 Echo 복귀.
 
 Critical/High 위험과 단일 worker 제약은 RUNBOOK.md 및 DEPLOYMENT.md 참조. 실외부 연동 검증 없이 P5/P6/P7 전체 완료라고 해석하지 않는다.
-
