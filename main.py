@@ -1,11 +1,14 @@
 """카카오톡 봇 웹훅 서버 (AI_TOP_100 예선용 템플릿)
 
-흐름: 웹훅 수신 → 즉시 204 응답(1초 규칙) → 백그라운드에서 답변 생성 → 메시지 콜백 API로 답장
+흐름: 웹훅 수신 → 즉시 204 응답(기존 구현; 공식 제한 미검증) → 백그라운드에서 답변 생성 → 메시지 콜백 API로 답장
 대회 당일에는 generate_reply() 안만 바꾸면 된다.
 """
+
 import asyncio
+import hmac
 import logging
 import os
+from collections import OrderedDict
 
 import httpx
 from fastapi import FastAPI, Request, Response
@@ -20,13 +23,13 @@ WEBHOOK_HEADER_VALUE = os.getenv("WEBHOOK_HEADER_VALUE", "")
 
 CALLBACK_URL = "https://kapi.kakao.com/v1/bot/callback"
 OP_DISPATCH = 0
-REPLY_TIMEOUT_SEC = 240      # 콜백 토큰 만료(5분) 전에 반드시 답장하도록 여유를 둠
-MAX_BUBBLE_CHARS = 1000      # 말풍선 하나에 너무 긴 글이 들어가지 않도록 분할
+REPLY_TIMEOUT_SEC = 240  # 기존 값 유지; 공식 콜백 만료시간 미검증
+MAX_BUBBLE_CHARS = 1000  # 말풍선 하나에 너무 긴 글이 들어가지 않도록 분할
 MAX_BUBBLES = 3
 
 app = FastAPI()
-_tasks: set[asyncio.Task] = set()   # 백그라운드 작업이 GC로 사라지지 않게 참조 보관
-_seen_ids: set = set()              # 같은 이벤트 중복 처리 방지
+_tasks: set[asyncio.Task] = set()  # 백그라운드 작업이 GC로 사라지지 않게 참조 보관
+_seen_ids = OrderedDict()  # bounded per-process deduplication
 
 
 # ─────────────────────────────────────────────
@@ -34,6 +37,10 @@ _seen_ids: set = set()              # 같은 이벤트 중복 처리 방지
 # d 에는 content, botUserKey(사용자 식별), botGroupKey(채팅방 식별) 등이 들어 있다.
 # ─────────────────────────────────────────────
 async def generate_reply(text: str, d: dict) -> str:
+    if os.getenv("AGENT_ENABLED", "false").lower() == "true":
+        from village_demo.service import reply
+
+        return await reply(text)
     return f"echo: {text}"
 
 
@@ -44,7 +51,13 @@ async def health() -> dict:
 
 @app.post("/webhook")
 async def webhook(request: Request) -> Response:
-    if WEBHOOK_HEADER_NAME and request.headers.get(WEBHOOK_HEADER_NAME) != WEBHOOK_HEADER_VALUE:
+    if os.getenv("AGENT_ENABLED", "false").lower() == "true" and (
+        not WEBHOOK_HEADER_NAME or not WEBHOOK_HEADER_VALUE
+    ):
+        return Response(status_code=503)
+    if WEBHOOK_HEADER_NAME and not hmac.compare_digest(
+        request.headers.get(WEBHOOK_HEADER_NAME, ""), WEBHOOK_HEADER_VALUE
+    ):
         log.warning("custom header mismatch — rejected")
         return Response(status_code=401)
 
@@ -53,17 +66,32 @@ async def webhook(request: Request) -> Response:
     except Exception:
         return Response(status_code=204)
 
+    if not isinstance(payload, dict) or not isinstance(payload.get("d", {}), dict):
+        return Response(status_code=204)
     op, t, d = payload.get("op"), payload.get("t"), payload.get("d") or {}
     log.info("event op=%s t=%s", op, t)
 
     if op == OP_DISPATCH and t == "MESSAGE_CREATE" and d.get("callbackToken"):
-        event_id = d.get("id")
+        if not isinstance(d.get("content", ""), str) or not isinstance(
+            d["callbackToken"], str
+        ):
+            return Response(status_code=204)
+        if len(d.get("content", "")) > 8000:
+            return Response(status_code=413)
+        raw_id = d.get("id")
+        if raw_id is not None and not isinstance(raw_id, (str, int)):
+            return Response(status_code=204)
+        event_id = (
+            (str(d.get("botUserKey", "")), str(d.get("botGroupKey", "")), raw_id)
+            if raw_id is not None
+            else None
+        )
         if event_id is not None and event_id in _seen_ids:
             return Response(status_code=204)
         if event_id is not None:
-            _seen_ids.add(event_id)
+            _seen_ids[event_id] = None
             if len(_seen_ids) > 5000:
-                _seen_ids.clear()
+                _seen_ids.popitem(last=False)
         task = asyncio.create_task(handle_message(d))
         _tasks.add(task)
         task.add_done_callback(_tasks.discard)
@@ -75,25 +103,31 @@ async def webhook(request: Request) -> Response:
 async def handle_message(d: dict) -> None:
     text = d.get("content", "")
     token = d["callbackToken"]
-    log.info("MESSAGE_CREATE user=%s content=%s", d.get("botUserKey"), text[:100])
+    log.info("MESSAGE_CREATE received")
     try:
-        reply = await asyncio.wait_for(generate_reply(text, d), timeout=REPLY_TIMEOUT_SEC)
-    except asyncio.TimeoutError:
+        reply = await asyncio.wait_for(
+            generate_reply(text, d), timeout=REPLY_TIMEOUT_SEC
+        )
+    except TimeoutError:
         log.error("generate_reply timeout")
         reply = "처리 시간이 길어지고 있어요. 잠시 후 다시 시도해 주세요."
     except Exception:
-        log.exception("generate_reply failed")
+        log.error("generate_reply failed")
         reply = "일시적인 오류가 발생했어요. 다시 시도해 주세요."
     await send_callback(token, reply or "(빈 응답)")
 
 
 def to_outputs(text: str) -> list[dict]:
-    chunks = [text[i:i + MAX_BUBBLE_CHARS] for i in range(0, len(text), MAX_BUBBLE_CHARS)][:MAX_BUBBLES]
+    chunks = [
+        text[i : i + MAX_BUBBLE_CHARS] for i in range(0, len(text), MAX_BUBBLE_CHARS)
+    ][:MAX_BUBBLES]
     return [{"simpleText": {"text": c}} for c in chunks]
 
 
 async def send_callback(callback_token: str, text: str) -> None:
-    body = {"skillResponse": {"version": "2.0", "template": {"outputs": to_outputs(text)}}}
+    body = {
+        "skillResponse": {"version": "2.0", "template": {"outputs": to_outputs(text)}}
+    }
     headers = {
         "Authorization": f"KakaoAK {BOT_TOKEN}",
         "X-Bot-Callback-Token": callback_token,
@@ -102,11 +136,11 @@ async def send_callback(callback_token: str, text: str) -> None:
         async with httpx.AsyncClient(timeout=10) as client:
             resp = await client.post(CALLBACK_URL, json=body, headers=headers)
         if resp.status_code != 200:
-            log.error("callback failed — %d %s", resp.status_code, resp.text)
+            log.error("callback failed — %d", resp.status_code)
         else:
             log.info("callback ok")
     except Exception:
-        log.exception("callback request error")
+        log.error("callback request error")
 
 
 if __name__ == "__main__":
