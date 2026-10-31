@@ -10,8 +10,8 @@ import httpx
 import pytest
 
 
-@pytest.mark.parametrize("enabled", [False, True])
-def test_uvicorn_http(enabled):
+@pytest.mark.parametrize("enabled", [False, True, "cs"])
+def test_uvicorn_http(enabled, tmp_path):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
@@ -27,6 +27,9 @@ uvicorn.run(main.app,host='127.0.0.1',port=PORT,log_level='error')
     env = {
         **os.environ,
         "AGENT_ENABLED": str(enabled).lower(),
+        "CS_AGENT_ENABLED": str(enabled == "cs").lower(),
+        "CS_STATE_DIR": str(tmp_path),
+        "AITOP100_ACTION_TOKEN": "",
         "DATA_MODE": "MOCK",
         "DEMO_MODE": "on",
         "APP_ENV": "development",
@@ -58,7 +61,8 @@ uvicorn.run(main.app,host='127.0.0.1',port=PORT,log_level='error')
                 "t": "MESSAGE_CREATE",
                 "d": {
                     "id": "http",
-                    "content": "교동마을 재고",
+                    "content": "L-03 주소 변경" if enabled == "cs" else "교동마을 재고",
+                    "botUserKey": "local-test-user",
                     "callbackToken": "fake",
                 },
             }
@@ -75,7 +79,13 @@ uvicorn.run(main.app,host='127.0.0.1',port=PORT,log_level='error')
                     break
                 time.sleep(0.02)
             assert replies
-            assert ("[MOCK 데모]" if enabled else "echo:") in replies[0]
+            assert (
+                "액션 API 연결"
+                if enabled == "cs"
+                else "[MOCK 데모]"
+                if enabled
+                else "echo:"
+            ) in replies[0]
     finally:
         proc.terminate()
         proc.wait(timeout=5)

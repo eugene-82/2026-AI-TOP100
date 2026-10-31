@@ -77,10 +77,11 @@ class SDKLLM:
             },
             ensure_ascii=False,
         )
-        tool_defs = schemas()
+        tool_defs = getattr(self, "tool_definitions", None) or schemas()
+        system = getattr(self, "system_prompt", SYSTEM)
         # UTF-8 bytes conservatively bound text token count; extra schema framing allowance.
         input_bound = (
-            len((SYSTEM + payload + json.dumps(tool_defs)).encode("utf8")) + 4096
+            len((system + payload + json.dumps(tool_defs)).encode("utf8")) + 4096
         )
         if input_bound > 40000:
             raise ValueError("Input budget exceeded")
@@ -102,7 +103,7 @@ class SDKLLM:
                 response = await asyncio.wait_for(
                     self.client.responses.create(
                         model=self.model,
-                        instructions=SYSTEM,
+                        instructions=system,
                         input=payload,
                         tools=[
                             dict(type="function", strict=False, **t) for t in tool_defs
@@ -123,7 +124,7 @@ class SDKLLM:
                 response = await asyncio.wait_for(
                     self.client.messages.create(
                         model=self.model,
-                        system=SYSTEM,
+                        system=system,
                         messages=[{"role": "user", "content": payload}],
                         tools=[
                             {

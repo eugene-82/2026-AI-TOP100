@@ -21,3 +21,8 @@ FACT: main.py에 기능 플래그를 통합했고 Procfile은 기존 `web: uvico
 6. 승인 범위 내에서 Agent true 전환 후 두 마을 검증. 실패 시 즉시 false.
 
 원격 main 수정, Railway 배포 및 운영 웹훅 변경은 이 작업에서 수행하지 않았다. 프로세스 메모리 중복 제거이므로 단일 worker/replica만 사용하며 재시작 중 중복 전달은 가능하다. 확장 전 영속 큐 및 공유 중복 저장소가 필요하다.
+
+## CS 전환 추가 배포 게이트
+최신 상태는 CS_REVIEW.md가 우선한다. CS_AGENT_ENABLED=false, CS_LIVE_POST_APPROVED=false로 시작한다. AITOP100_ACTION_TOKEN을 비밀변수로 등록하고 CS_STATE_DIR을 영속 단일 volume 경로로 설정한다. AGENT_ENABLED=false로 구형 재고 데모를 비활성화한다.
+고객 인증·정책 검토·실조회/모델/카카오 확인·전체15TC 검증 전 CS 실접수 활성화나 최종 제출을 하지 않는다. 실제 POST 테스트는 별도 사용자 승인 후 범위를 지정한다. 데이터 리셋은 이 Client에서 항상 차단된다. 공개 TC 외 ID는 현재 지원하지 않는다; 평가용 비공개 TC 지원은 공식 전달 형식과 평가 시작 확인 후 별도 변경 필요.
+Echo 롤백: CS_AGENT_ENABLED=false 및 AGENT_ENABLED=false. 운영 변경은 사용자 승인 범위 안에서만 실행한다.

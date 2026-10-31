@@ -1,0 +1,520 @@
+{
+  "API-01": {
+    "method": "GET",
+    "path": "/api/products/{sku}",
+    "input": "API01Input",
+    "output": "Products",
+    "parameters": [
+      [
+        "sku",
+        "path"
+      ]
+    ],
+    "summary": "상품 조회"
+  },
+  "API-02": {
+    "method": "GET",
+    "path": "/api/products?item=",
+    "input": "API02Input",
+    "output": "list[Products]",
+    "parameters": [
+      [
+        "item",
+        "query"
+      ]
+    ],
+    "summary": "품목별 상품 검색"
+  },
+  "API-03": {
+    "method": "GET",
+    "path": "/api/lots/{lot_id}",
+    "input": "API03Input",
+    "output": "Lots",
+    "parameters": [
+      [
+        "lot_id",
+        "path"
+      ]
+    ],
+    "summary": "로트 조회"
+  },
+  "API-04": {
+    "method": "GET",
+    "path": "/api/lots/{lot_id}/investigation",
+    "input": "API04Input",
+    "output": "LotInvestigations",
+    "parameters": [
+      [
+        "lot_id",
+        "path"
+      ]
+    ],
+    "summary": "로트 조사 조회"
+  },
+  "API-05": {
+    "method": "GET",
+    "path": "/api/tickets?member_id=",
+    "input": "API05Input",
+    "output": "list[Tickets]",
+    "parameters": [
+      [
+        "member_id",
+        "query"
+      ]
+    ],
+    "summary": "회원별 상담 이력 검색"
+  },
+  "API-06": {
+    "method": "GET",
+    "path": "/api/tickets?lot_id=",
+    "input": "API06Input",
+    "output": "list[Tickets]",
+    "parameters": [
+      [
+        "lot_id",
+        "query"
+      ]
+    ],
+    "summary": "로트별 상담 이력 검색"
+  },
+  "API-07": {
+    "method": "GET",
+    "path": "/api/orders/{order_no}",
+    "input": "API07Input",
+    "output": "Orders",
+    "parameters": [
+      [
+        "order_no",
+        "path"
+      ]
+    ],
+    "summary": "주문 조회"
+  },
+  "API-08": {
+    "method": "GET",
+    "path": "/api/orders?member_id=",
+    "input": "API08Input",
+    "output": "list[Orders]",
+    "parameters": [
+      [
+        "member_id",
+        "query"
+      ]
+    ],
+    "summary": "회원별 주문 검색"
+  },
+  "API-09": {
+    "method": "GET",
+    "path": "/api/orders?inflow_tag=",
+    "input": "API09Input",
+    "output": "list[Orders]",
+    "parameters": [
+      [
+        "inflow_tag",
+        "query"
+      ]
+    ],
+    "summary": "유입태그별 주문 검색"
+  },
+  "API-10": {
+    "method": "GET",
+    "path": "/api/shipments/{shipment_id}",
+    "input": "API10Input",
+    "output": "Shipments",
+    "parameters": [
+      [
+        "shipment_id",
+        "path"
+      ]
+    ],
+    "summary": "배송 조회"
+  },
+  "API-11": {
+    "method": "GET",
+    "path": "/api/shipments?order_no=",
+    "input": "API11Input",
+    "output": "list[Shipments]",
+    "parameters": [
+      [
+        "order_no",
+        "query"
+      ]
+    ],
+    "summary": "주문별 배송 검색"
+  },
+  "API-12": {
+    "method": "GET",
+    "path": "/api/members/{member_id}",
+    "input": "API12Input",
+    "output": "Members",
+    "parameters": [
+      [
+        "member_id",
+        "path"
+      ]
+    ],
+    "summary": "조합원 조회"
+  },
+  "API-13": {
+    "method": "GET",
+    "path": "/api/members?name=",
+    "input": "API13Input",
+    "output": "list[Members]",
+    "parameters": [
+      [
+        "name",
+        "query"
+      ]
+    ],
+    "summary": "이름 조합원 검색"
+  },
+  "API-14": {
+    "method": "GET",
+    "path": "/api/members?referred_by=",
+    "input": "API14Input",
+    "output": "list[Members]",
+    "parameters": [
+      [
+        "referred_by",
+        "query"
+      ]
+    ],
+    "summary": "추천인별 조합원 검색"
+  },
+  "API-15": {
+    "method": "GET",
+    "path": "/api/point-entries?member_id=",
+    "input": "API15Input",
+    "output": "list[PointEntries]",
+    "parameters": [
+      [
+        "member_id",
+        "query"
+      ]
+    ],
+    "summary": "적립금 내역 검색"
+  },
+  "API-16": {
+    "method": "GET",
+    "path": "/api/coupons?member_id=",
+    "input": "API16Input",
+    "output": "list[Coupons]",
+    "parameters": [
+      [
+        "member_id",
+        "query"
+      ]
+    ],
+    "summary": "회원별 쿠폰 검색"
+  },
+  "API-17": {
+    "method": "GET",
+    "path": "/api/payments/{approval_no}",
+    "input": "API17Input",
+    "output": "Payments",
+    "parameters": [
+      [
+        "approval_no",
+        "path"
+      ]
+    ],
+    "summary": "결제 조회"
+  },
+  "API-18": {
+    "method": "GET",
+    "path": "/api/payments?order_no=",
+    "input": "API18Input",
+    "output": "list[Payments]",
+    "parameters": [
+      [
+        "order_no",
+        "query"
+      ]
+    ],
+    "summary": "주문별 결제 검색"
+  },
+  "API-19": {
+    "method": "GET",
+    "path": "/api/subscriptions/{subscription_id}",
+    "input": "API19Input",
+    "output": "Subscriptions",
+    "parameters": [
+      [
+        "subscription_id",
+        "path"
+      ]
+    ],
+    "summary": "구독 조회"
+  },
+  "API-20": {
+    "method": "GET",
+    "path": "/api/promos/{code}",
+    "input": "API20Input",
+    "output": "Promotions",
+    "parameters": [
+      [
+        "code",
+        "path"
+      ]
+    ],
+    "summary": "프로모션 조회"
+  },
+  "API-21": {
+    "method": "GET",
+    "path": "/api/inventory?sku=",
+    "input": "API21Input",
+    "output": "list[Inventory]",
+    "parameters": [
+      [
+        "sku",
+        "query"
+      ]
+    ],
+    "summary": "재고 조회"
+  },
+  "API-22": {
+    "method": "POST",
+    "path": "/api/orders/{order_no}/restore-requests",
+    "input": "API22Input",
+    "output": "OrderRestoreRequestsReceipt",
+    "parameters": [
+      [
+        "order_no",
+        "path"
+      ]
+    ],
+    "summary": "주문 복구 접수"
+  },
+  "API-23": {
+    "method": "POST",
+    "path": "/api/orders/{order_no}/change-requests",
+    "input": "API23Input",
+    "output": "OrderChangeRequestsReceipt",
+    "parameters": [
+      [
+        "order_no",
+        "path"
+      ]
+    ],
+    "summary": "주문 변경 접수"
+  },
+  "API-24": {
+    "method": "POST",
+    "path": "/api/orders/{order_no}/address-change-requests",
+    "input": "API24Input",
+    "output": "AddressChangeRequestsReceipt",
+    "parameters": [
+      [
+        "order_no",
+        "path"
+      ]
+    ],
+    "summary": "배송지 변경 접수"
+  },
+  "API-25": {
+    "method": "POST",
+    "path": "/api/orders/{order_no}/schedule-change-requests",
+    "input": "API25Input",
+    "output": "ScheduleChangeRequestsReceipt",
+    "parameters": [
+      [
+        "order_no",
+        "path"
+      ]
+    ],
+    "summary": "배송 일정 변경 접수"
+  },
+  "API-26": {
+    "method": "POST",
+    "path": "/api/orders/{order_no}/memos",
+    "input": "API26Input",
+    "output": "OrderMemosReceipt",
+    "parameters": [
+      [
+        "order_no",
+        "path"
+      ]
+    ],
+    "summary": "주문 메모 접수"
+  },
+  "API-27": {
+    "method": "POST",
+    "path": "/api/orders/{order_no}/expedite-requests",
+    "input": "API27Input",
+    "output": "ExpediteRequestsReceipt",
+    "parameters": [
+      [
+        "order_no",
+        "path"
+      ]
+    ],
+    "summary": "긴급 출고 접수"
+  },
+  "API-28": {
+    "method": "POST",
+    "path": "/api/shipments/{shipment_id}/reship-requests",
+    "input": "API28Input",
+    "output": "ReshipRequestsReceipt",
+    "parameters": [
+      [
+        "shipment_id",
+        "path"
+      ]
+    ],
+    "summary": "재배송 접수"
+  },
+  "API-29": {
+    "method": "POST",
+    "path": "/api/refunds",
+    "input": "API29Input",
+    "output": "RefundsReceipt",
+    "parameters": [],
+    "summary": "환불 신청"
+  },
+  "API-30": {
+    "method": "GET",
+    "path": "/api/refunds?order_no=",
+    "input": "API30Input",
+    "output": "list[Refunds]",
+    "parameters": [
+      [
+        "order_no",
+        "query"
+      ]
+    ],
+    "summary": "주문별 환불 검색"
+  },
+  "API-31": {
+    "method": "POST",
+    "path": "/api/payments/{approval_no}/cancellation-requests",
+    "input": "API31Input",
+    "output": "PaymentCancellationRequestsReceipt",
+    "parameters": [
+      [
+        "approval_no",
+        "path"
+      ]
+    ],
+    "summary": "카드 취소 접수"
+  },
+  "API-32": {
+    "method": "POST",
+    "path": "/api/payments/{approval_no}/cash-receipt-requests",
+    "input": "API32Input",
+    "output": "CashReceiptRequestsReceipt",
+    "parameters": [
+      [
+        "approval_no",
+        "path"
+      ]
+    ],
+    "summary": "현금영수증 발행 접수"
+  },
+  "API-33": {
+    "method": "POST",
+    "path": "/api/members/{member_id}/coupon-issue-requests",
+    "input": "API33Input",
+    "output": "CouponIssueRequestsReceipt",
+    "parameters": [
+      [
+        "member_id",
+        "path"
+      ]
+    ],
+    "summary": "쿠폰 발급 접수"
+  },
+  "API-34": {
+    "method": "POST",
+    "path": "/api/members/{member_id}/reward-requests",
+    "input": "API34Input",
+    "output": "RewardRequestsReceipt",
+    "parameters": [
+      [
+        "member_id",
+        "path"
+      ]
+    ],
+    "summary": "리워드 지급 접수"
+  },
+  "API-35": {
+    "method": "POST",
+    "path": "/api/escalations",
+    "input": "API35Input",
+    "output": "EscalationsReceipt",
+    "parameters": [],
+    "summary": "에스컬레이션"
+  },
+  "API-36": {
+    "method": "GET",
+    "path": "/api/escalations/{escalation_id}",
+    "input": "API36Input",
+    "output": "Escalations",
+    "parameters": [
+      [
+        "escalation_id",
+        "path"
+      ]
+    ],
+    "summary": "에스컬레이션 조회"
+  },
+  "API-37": {
+    "method": "POST",
+    "path": "/api/shipments/{shipment_id}/reship-charge-requests",
+    "input": "API37Input",
+    "output": "ReshipChargeRequestsReceipt",
+    "parameters": [
+      [
+        "shipment_id",
+        "path"
+      ]
+    ],
+    "summary": "재배송비 청구 접수"
+  },
+  "API-38": {
+    "method": "POST",
+    "path": "/api/orders/{order_no}/pickup-requests",
+    "input": "API38Input",
+    "output": "PickupRequestsReceipt",
+    "parameters": [
+      [
+        "order_no",
+        "path"
+      ]
+    ],
+    "summary": "픽업 접수"
+  },
+  "API-39": {
+    "method": "POST",
+    "path": "/api/products/{sku}/restock-notification-requests",
+    "input": "API39Input",
+    "output": "RestockNotificationRequestsReceipt",
+    "parameters": [
+      [
+        "sku",
+        "path"
+      ]
+    ],
+    "summary": "재입고 알림 등록"
+  },
+  "API-40": {
+    "method": "POST",
+    "path": "/api/subscriptions/{subscription_id}/change-requests",
+    "input": "API40Input",
+    "output": "SubscriptionChangeRequestsReceipt",
+    "parameters": [
+      [
+        "subscription_id",
+        "path"
+      ]
+    ],
+    "summary": "구독 변경 접수"
+  },
+  "resetMyActionData": {
+    "method": "POST",
+    "path": "/api/action-data/reset",
+    "input": "ResetDataInput",
+    "output": "None",
+    "parameters": [],
+    "summary": "내 액션 데이터 전체 초기화"
+  }
+}

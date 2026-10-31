@@ -52,3 +52,13 @@ SDKLMM max_output=512, 입력 UTF-8 bytes+4096 framing 예약, 입력 상한 400
 
 ## 알려진 위험
 Critical 운영 차단: 실대회 Adapter 없음, 실제 모델 접근 및 카카오 end-to-end 미검증. High: 인메모리 중복제거/비영속 작업, 요청 간 합산 비용 한도 없음, 파일 provenance 자기선언, 규칙 기반 라우팅 범위. 큰 CSV는 1MB에서 차단하고 스레드에서 읽지만 timeout은 스레드의 OS 파일 접근 자체를 강제 종료하지 않는다.
+
+## CS 최신 검수 추가 항목
+CS_REVIEW.md를 우선 읽는다. cs_agent/{client,models,typed_methods,policy,state,tools,agent,service}를 검수한다.
+- 공식41개 operation/50개 schema와 생성 결과 대조, reset 차단.
+- TC·고객·대상·정책·확인 digest·permit 모두 일치해야 실제 접수 가능.
+- 다른 고객 원문이 LLM 입력 또는 답변에 들어가기 전 차단되는지 확인.
+- 외부정책 파일0건인 상태에서 어떤 POST도 허용되지 않는지 공격 테스트.
+- 15 초기응대 테스트를 전체모범처리 성공으로 오인하지 않기.
+-500자/10건, 실제 네트워크0건, SQLite의 단일volume/개인정보/호출회계 한계 검토.
+- 실전 계정 인증 연결과 인터뷰 정책이 확보되지 않아 운영 승인은 보류 상태.

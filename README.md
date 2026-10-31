@@ -27,3 +27,8 @@ OpenAI 공식 Responses SDK / Anthropic 공식 Messages SDK를 사용합니다. 
 2026-10-31 조회 문서상 Terra ID는 `gpt-6.1-terra`, 표준 입력/출력 가격은 $1/$5 per million. Claude 후보 `claude-sonnet-5-5`는 $2/$10 per million. 해당 계정 접근은 미검증입니다. 가격 설정은 실행 전 공식 페이지에서 재확인하세요.
 
 배포는 [DEPLOYMENT.md](DEPLOYMENT.md), 장애 대응은 [RUNBOOK.md](RUNBOOK.md), 검수는 [CLAUDE_REVIEW_HANDOFF.md](CLAUDE_REVIEW_HANDOFF.md)를 참고하세요.
+
+## 실전 CS 전환 — 이전 데모와 구분
+최신 결과는 [CS_REVIEW.md](CS_REVIEW.md). 실제 목적은 온라인몰 CS이며 재고 최적화 시나리오는 회귀용 예제일 뿐이다.
+CS_AGENT_ENABLED=true가 CS 진입점이고 AGENT_ENABLED는 구형 데모용이다. 실전 환경에서는 AGENT_ENABLED=false를 유지한다. 액션 토큰은 AITOP100_ACTION_TOKEN, 실접수 기본 차단은 CS_LIVE_POST_APPROVED=false. .state에 SQLite를 저장하므로 운영에서는 영속 볼륨과 접근 통제가 필요하다.
+정책 자료는 knowledge/interviews.json(현재0건). 전체 공개 TC 성공은 아직0/15이며 초기 보호응대15/15를 구분한다. Typed Client 41개·공식모델50개는 Stub 검증만 완료했다.

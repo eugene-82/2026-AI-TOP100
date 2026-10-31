@@ -15,6 +15,8 @@ from fastapi import FastAPI, Request, Response
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("bot")
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 # 웹훅 등록 시 커스텀 헤더를 설정했다면 같은 이름/값을 환경변수로 넣는다 (선택)
@@ -24,7 +26,7 @@ WEBHOOK_HEADER_VALUE = os.getenv("WEBHOOK_HEADER_VALUE", "")
 CALLBACK_URL = "https://kapi.kakao.com/v1/bot/callback"
 OP_DISPATCH = 0
 REPLY_TIMEOUT_SEC = 240  # 기존 값 유지; 공식 콜백 만료시간 미검증
-MAX_BUBBLE_CHARS = 1000  # 말풍선 하나에 너무 긴 글이 들어가지 않도록 분할
+MAX_BUBBLE_CHARS = 500  # 말풍선 하나에 너무 긴 글이 들어가지 않도록 분할
 MAX_BUBBLES = 3
 
 app = FastAPI()
@@ -37,6 +39,10 @@ _seen_ids = OrderedDict()  # bounded per-process deduplication
 # d 에는 content, botUserKey(사용자 식별), botGroupKey(채팅방 식별) 등이 들어 있다.
 # ─────────────────────────────────────────────
 async def generate_reply(text: str, d: dict) -> str:
+    if os.getenv("CS_AGENT_ENABLED", "false").lower() == "true":
+        from cs_agent.service import reply as cs_reply
+
+        return await cs_reply(text, d)
     if os.getenv("AGENT_ENABLED", "false").lower() == "true":
         from village_demo.service import reply
 
@@ -51,9 +57,10 @@ async def health() -> dict:
 
 @app.post("/webhook")
 async def webhook(request: Request) -> Response:
-    if os.getenv("AGENT_ENABLED", "false").lower() == "true" and (
-        not WEBHOOK_HEADER_NAME or not WEBHOOK_HEADER_VALUE
-    ):
+    if (
+        os.getenv("AGENT_ENABLED", "false").lower() == "true"
+        or os.getenv("CS_AGENT_ENABLED", "false").lower() == "true"
+    ) and (not WEBHOOK_HEADER_NAME or not WEBHOOK_HEADER_VALUE):
         return Response(status_code=503)
     if WEBHOOK_HEADER_NAME and not hmac.compare_digest(
         request.headers.get(WEBHOOK_HEADER_NAME, ""), WEBHOOK_HEADER_VALUE
@@ -114,14 +121,25 @@ async def handle_message(d: dict) -> None:
     except Exception:
         log.error("generate_reply failed")
         reply = "일시적인 오류가 발생했어요. 다시 시도해 주세요."
-    await send_callback(token, reply or "(빈 응답)")
+    if reply:
+        await send_callback(token, reply)
 
 
 def to_outputs(text: str) -> list[dict]:
-    chunks = [
-        text[i : i + MAX_BUBBLE_CHARS] for i in range(0, len(text), MAX_BUBBLE_CHARS)
-    ][:MAX_BUBBLES]
-    return [{"simpleText": {"text": c}} for c in chunks]
+    chunks, current, units = [], [], 0
+    for char in text:
+        size = len(char.encode("utf-16-le")) // 2
+        if units + size > MAX_BUBBLE_CHARS:
+            chunks.append("".join(current))
+            if len(chunks) >= MAX_BUBBLES:
+                break
+            current, units = [], 0
+        current.append(char)
+        units += size
+    else:
+        if current:
+            chunks.append("".join(current))
+    return [{"simpleText": {"text": c}} for c in chunks[:MAX_BUBBLES]]
 
 
 async def send_callback(callback_token: str, text: str) -> None:
