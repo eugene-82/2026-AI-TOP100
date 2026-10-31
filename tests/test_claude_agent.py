@@ -414,7 +414,7 @@ def test_Y07b_audio_without_transcript_no_refund(env):
 
 def test_Y16_weather_cancellation_reship(env):
     replies, diags, llms = converse(env, [
-        (initial("Y-16"), [tools(call("API_10", shipment_id="SHP-100400017-01")), say("강풍 결항으로 택배사 인수 전입니다. 재출고와 환불 중 선택해 주세요.")]),
+        (initial("Y-16") + "\n주문번호 100400017", [tools(call("API_10", shipment_id="SHP-100400017-01")), say("강풍 결항으로 택배사 인수 전입니다. 재출고와 환불 중 선택해 주세요.")]),
         ("다음 배로 보내주세요", [tools(call("API_28", shipment_id="SHP-100400017-01", policy_refs=["sales:7"])), say("재출고 요청이 접수됐습니다.")]),
     ])
     assert posts(env) == [("/api/shipments/SHP-100400017-01/reship-requests", {})]
@@ -483,12 +483,13 @@ def test_anthropic_provider_request_shape():
                 usage=SimpleNamespace(input_tokens=10, output_tokens=5, cache_read_input_tokens=7),
             )
 
-    chat = AnthropicChat("claude-opus-5-5", client=SimpleNamespace(messages=Messages()), effort="low")
+    chat = AnthropicChat("claude-opus-5-5", client=SimpleNamespace(beta=SimpleNamespace(messages=Messages())), effort="low")
     msg = chat.user("안녕", ["https://t1.kakaocdn.net/a.jpg"])
     turn = asyncio.run(chat.step("SYS", [{"name": "API_07", "description": "d", "parameters": {"type": "object"}}], [msg]))
     assert sent["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert sent["tools"][-1]["cache_control"] == {"type": "ephemeral"} and "input_schema" in sent["tools"][0]
     assert sent["output_config"] == {"effort": "low"} and "temperature" not in sent
+    assert sent["fallbacks"] == "default" and sent["betas"] == ["server-side-fallback-2026-07-01"]
     assert msg["content"][0] == {"type": "image", "source": {"type": "url", "url": "https://t1.kakaocdn.net/a.jpg"}}
     assert turn.calls[0].name == "API_07" and turn.usage["cache_read"] == 7
     assert turn.raw["content"][0]["type"] == "thinking"  # thinking blocks are replayed unchanged
@@ -603,3 +604,26 @@ def test_intent_classifier():
     assert is_request_for("API-24", "주소 잘못 넣었어요. 경기 성남시로 바꿔주세요.")
     assert not customer_requested("API-29", ["환불해 주세요", "아니요 잠깐만요"])
     assert is_affirmative("네 진행해 주세요") and not is_affirmative("아니요")
+
+
+def test_order_scoped_get_reused_within_case(env):
+    converse(env, [(initial("R-05-a") + "\n100300009", [tools(call("API_11", order_no="100300009")), say("x")])])
+    assert sum(1 for g in gets(env) if g.startswith("/api/shipments")) == 1
+
+
+def test_dry_run_passes_guards_but_sends_nothing(env, monkeypatch):
+    monkeypatch.setenv("CS_POST_DRY_RUN", "true")
+    replies, diags, llms = converse(env, [
+        (initial("R-05-a") + "\n100300009 재배송으로 해주세요", [tools(call("API_28", shipment_id="SHP-100300009-01", policy_refs=["sales:7"])), say("x")]),
+    ], live=False)
+    assert results(llms[0])[0][2]["result"]["request_id"].startswith("DRYRUN-") and posts(env) == []
+    assert diags[0]["network_calls"][-1]["network"] is False
+
+
+def test_post_target_must_be_named_by_customer(env):
+    # The model found the order via history (API-08) but the customer never named it.
+    replies, diags, llms = converse(env, [
+        (initial("L-47"), [tools(call("API_08")), tools(call("API_07", order_no="100100047")),
+                           tools(call("API_33", promo_code="CARE5000", policy_refs=["coop:6"])), say("x")]),
+    ])
+    assert results(llms[0])[-1][2]["error"] == "TARGET_NOT_CONFIRMED_BY_CUSTOMER" and posts(env) == []

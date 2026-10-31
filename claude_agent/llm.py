@@ -31,9 +31,13 @@ class LLMError(Exception):
 class AnthropicChat:
     provider = "anthropic"
 
-    def __init__(self, model, *, client=None, timeout=20.0, effort=None, max_tokens=2048):
+    def __init__(self, model, *, client=None, timeout=20.0, effort=None, max_tokens=2048, fallbacks=None):
         self.model = model
         self.effort = effort
+        # "default" fallbacks are documented for Opus 5.5 / Sonnet 5.5 / Fable 5.1 / Opus 5.
+        self.fallbacks = fallbacks if fallbacks is not None else model in (
+            "claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-1", "claude-opus-5"
+        )
         self.max_tokens = max_tokens
         if client is None:
             from anthropic import AsyncAnthropic
@@ -81,12 +85,21 @@ class AnthropicChat:
         if self.effort:
             kwargs["output_config"] = {"effort": self.effort}
         try:
-            response = await self.client.messages.create(**kwargs)
+            if self.fallbacks:
+                # Server-side refusal fallback: a declined request is re-run on a fallback
+                # model inside the same call instead of failing the customer turn.
+                response = await self.client.beta.messages.create(
+                    betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kwargs
+                )
+            else:
+                response = await self.client.messages.create(**kwargs)
         except Exception as exc:
             raise LLMError(type(exc).__name__) from exc
         if response.stop_reason == "refusal":
-            raise LLMError("REFUSAL")
+            details = getattr(response, "stop_details", None)
+            raise LLMError(f"REFUSAL:{getattr(details, 'category', None)}")
         text = "".join(b.text for b in response.content if b.type == "text")
+        served_by = getattr(response, "model", self.model)
         calls = [ToolCall(b.id, b.name, dict(b.input or {})) for b in response.content if b.type == "tool_use"]
         usage = getattr(response, "usage", None)
         # Append the full content (thinking blocks included) so the next request stays valid.
@@ -100,6 +113,7 @@ class AnthropicChat:
                 "output": getattr(usage, "output_tokens", 0),
                 "cache_read": getattr(usage, "cache_read_input_tokens", 0) or 0,
                 "cache_write": getattr(usage, "cache_creation_input_tokens", 0) or 0,
+                "model": served_by,
             },
             raw=raw,
         )

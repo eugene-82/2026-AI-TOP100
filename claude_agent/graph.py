@@ -35,7 +35,7 @@ CORE = """너는 「교동마을 산지직송」 온라인몰의 카카오톡 �
 - 도구 오류 ACCOUNT_NOT_TRUSTED·LOGIN_ACCOUNT_REQUIRED는 인입 계정 인증을 확인할 수 없다는 뜻이다. 개인 주문 정보를 추측하지 말고 공개 정보 안내와 필요 시 담당자 이관(API-35)만 한다. 비밀번호·인증번호는 요구하지 않는다.
 
 [응답 형식 — 카카오톡 SimpleText 1개 말풍선]
-- 한국어 존댓말, 핵심만 2~5문장, 공백 포함 350자 이내(절대 450자 초과 금지). 마크다운(**, #, 표) 금지. 목록이 꼭 필요하면 줄바꿈과 숫자만.
+- 한국어 존댓말, 핵심만 2~4문장, 공백 포함 200자 안팎(절대 400자 초과 금지). 고객이 묻지 않은 일반 규정 설명·가정적 예외 안내는 생략한다. 마크다운(**, #, 표) 금지. 목록이 꼭 필요하면 줄바꿈과 숫자만.
 - 한 번에 질문은 꼭 필요한 것만 묶어서 한다. 같은 내용을 반복하지 않는다. 사과는 필요한 경우 한 문장.
 - 규정 근거는 짧게(예: "판매 규정 제5조") 덧붙일 수 있다.
 - 도구가 더 필요 없으면 바로 최종 답변을 쓴다. 필요한 도구는 한 턴에 함께 호출한다.
@@ -123,7 +123,7 @@ class CSGraph:
             )
         except Exception as exc:
             self.trace.append(("agent_error", round((time.monotonic() - t0) * 1000)))
-            return {"final": self._timeout_text(), "error": type(exc).__name__}
+            return {"final": self._timeout_text(), "error": str(exc) or type(exc).__name__}
         self.usage.append(turn.usage)
         self.trace.append(("agent", round((time.monotonic() - t0) * 1000)))
         messages = state["messages"] + [turn.raw]

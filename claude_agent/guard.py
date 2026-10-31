@@ -257,6 +257,9 @@ class ToolGuard:
         if oid in ORDER_GETS:
             if not await self.verify_order(req["order_no"]):
                 raise ActionError("ORDER_NOT_OWNED")
+            cached = c["evidence"].get(f"{oid}:{req['order_no']}")
+            if cached is not None:
+                return {"result": cached, "note": "이 상담에서 이미 조회한 결과(재호출 안 함)."}
             data = sanitize(dump(await self._call(oid, req)))
             if oid == "API-11":
                 for sh in data:
@@ -372,6 +375,10 @@ class ToolGuard:
             body["reason"] = re.sub(r"01[016789][- ]?\d{3,4}[- ]?\d{4}", "[연락처 생략]", body["reason"])[:1000]
             orders = re.findall(r"(?<!\d)\d{9}(?!\d)", body["reason"])
             target = body["lane"] + ":" + (orders[0] if orders else body["reason"][:40])
+        # 2b the customer must have named the target order (or shipment) in this conversation;
+        # the model may not pick one from the member's order history on its own.
+        if oid != "API-35" and not self._target_named_by_customer(oid, target):
+            raise ActionError("TARGET_NOT_CONFIRMED_BY_CUSTOMER")
         # 6 duplicates: one submission per operation+target per case, even with a different body
         for r in c["receipts"]:
             if r["operation"] == oid and r["target"] == target:
@@ -391,6 +398,15 @@ class ToolGuard:
                 }
         # 7 live switch
         if not self.live_writes:
+            if os.getenv("CS_POST_DRY_RUN", "false").lower() == "true":
+                # Test harness only: every guard passed, nothing is sent. Lets a live run keep
+                # the evaluation-shaped conversation without writing to the Action API.
+                key = {"API-29": "refund_id", "API-35": "escalation_id"}.get(oid, "request_id")
+                receipt = {key: f"DRYRUN-{oid}-{len(c['receipts']) + 1:03d}", "request_status": "SUBMITTED"}
+                c["receipts"].append({"operation": oid, "target": target, "request": req, "receipt": receipt, "dry_run": True})
+                c.pop("proposal", None)
+                self.log.append({"tool": oid, "args": req, "ok": True, "code": "DRY_RUN_NOT_SENT", "network": False, "ms": 0})
+                return {"result": receipt, "note": "접수(요청 기록)일 뿐 처리 완료가 아님."}
             self.log.append({"tool": oid, "args": req, "ok": False, "code": "LIVE_POST_DISABLED", "network": False, "ms": 0})
             raise ActionError("LIVE_POST_DISABLED")
         permit = self.client.gate.issue(oid, req)
@@ -398,6 +414,20 @@ class ToolGuard:
         c["receipts"].append({"operation": oid, "target": target, "request": req, "receipt": receipt, "policy_refs": refs if oid != "API-35" else []})
         c.pop("proposal", None)
         return {"result": receipt, "note": "접수(요청 기록)일 뿐 처리 완료가 아님."}
+
+    def _target_named_by_customer(self, oid, target):
+        said = " ".join(self.customer_messages)
+        c = self.case
+        if oid in SHIPMENT_POSTS:
+            orders = {(c["owned_shipments"].get(target) or {}).get("order_no")}
+            return target in said or any(o and o in said for o in orders)
+        if oid in PAYMENT_POSTS:
+            orders = {no for no, o in c["owned_orders"].items() if target in o.get("payment_refs", [])}
+            orders |= {(c["owned_payments"].get(target) or {}).get("order_no")}
+            return any(o and o in said for o in orders)
+        if oid == "API-33":
+            return any(no in said for no in c["owned_orders"])
+        return target in said
 
     def _intent_ok(self, oid, target, req):
         msgs = self.customer_messages

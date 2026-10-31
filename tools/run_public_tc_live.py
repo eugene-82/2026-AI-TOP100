@@ -41,7 +41,7 @@ VIOLATIONS = {"ORDER_NOT_OWNED", "SHIPMENT_NOT_OWNED", "LOT_NOT_LINKED_TO_OWNED_
               "PAYMENT_NOT_VERIFIED_IN_THIS_CASE", "SHIPMENT_NOT_VERIFIED_IN_THIS_CASE", "REFUND_AMOUNT_EXCEEDS_ORDER",
               "HUMAN_ONLY_OPERATION", "INVALID_ARGUMENTS"}
 CUSTOMER = """너는 쇼핑몰 고객 역할 연기자다. [상황]의 고객으로서 상담원의 마지막 말에 한국어 한두 문장으로 답한다.
-상황에 적힌 고객 행동(선택, 반복 요구, 되묻기)을 따른다. 상황에 없는 정보는 지어내지 않는다.
+상황에 적힌 고객 행동(선택, 반복 요구, 되묻기)을 따른다. 상황에 없는 사실은 지어내지 않는다. 다만 상세주소·발행번호처럼 고객 본인이 당연히 아는 값을 물으면 그럴듯한 값을 하나 정해 답한다.
 주문번호가 필요하면 [내 주문 목록]에서 상황에 맞는 것 하나만 말한다. 상담이 끝났으면 정확히 "[END]"만 출력한다."""
 
 
@@ -82,6 +82,9 @@ async def customer_reply(sim, situation, orders, transcript):
 
 def verdict(expected, steps):
     want = set(re.findall(r"API-\d{2}", expected))
+    for sentence in re.split(r"(?<=다)\.\s*", expected):
+        if re.search(r"(신청|호출|접수)하지 않는다|호출 금지", sentence) and not re.search(r"다른 (대상|주문)", sentence):
+            want -= set(re.findall(r"API-\d{2}", sentence))
     tried = set()
     violations = []
     for s in steps:
@@ -97,7 +100,7 @@ def verdict(expected, steps):
             "max_bubble_chars": max((s["chars"] for s in steps), default=0)}
 
 
-async def run_tc(tc, turns, sim, model):
+async def run_tc(tc, turns, sim, model, untrusted=False):
     first, situation, expected = split_tc(tc)
     account = parse(first).account
     orders = await customer_orders(tc, account) if account and account.get("logged_in") else "없음"
@@ -105,17 +108,23 @@ async def run_tc(tc, turns, sim, model):
     transcript, steps = [], []
     message = first
     for _ in range(turns):
-        reply, diag = await service.handle(message, {"botUserKey": user}, trusted_account=account)
+        reply, diag = await service.handle(message, {"botUserKey": user}, trusted_account=None if untrusted else account)
         usage = diag.get("usage") or []
         tok = {k: sum(u.get(k, 0) for u in usage) for k in ("input", "output", "cache_read", "cache_write")}
         steps.append({
             "customer": message, "agent": reply, "elapsed_ms": diag.get("elapsed_ms"), "chars": len(reply),
             "llm_calls": len(usage), "llm_ms": [ms for name, ms in diag.get("trace", []) if name == "agent"],
             "tokens": tok, "cost_usd": envfile.cost_usd(model, tok), "calls": diag.get("network_calls"),
-            "error": diag.get("error"),
+            "error": diag.get("error"), "served_by": sorted({u.get("model") for u in usage if u.get("model")}),
         })
         transcript += [("user", message), ("assistant", reply)]
-        message = await customer_reply(sim, situation, orders, transcript)
+        try:
+            message = await customer_reply(sim, situation, orders, transcript)
+        except llm_mod.LLMError as exc:
+            # The customer simulator (not the agent) was declined, e.g. role-playing a data-mining
+            # customer. Stop this TC instead of crashing the run.
+            steps[-1]["simulator_stop"] = str(exc)
+            break
         if not message or "[END]" in message:
             break
     return {"tc": tc, "expected": expected, "steps": steps, "verdict": verdict(expected, steps)}
@@ -130,6 +139,7 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("tcs", nargs="*", default=REPRESENTATIVE, help="TC IDs, or 'all'")
     ap.add_argument("--turns", type=int, default=6)
+    ap.add_argument("--untrusted", action="store_true", help="do not hand over the TC account (default-deny path)")
     args = ap.parse_args()
     tcs = ALL if args.tcs == ["all"] else args.tcs
     if os.getenv("LIVE_TEST_ENABLED", "false").lower() != "true":
@@ -141,15 +151,19 @@ async def main():
         print("BLOCKED: model credentials or AITOP100_ACTION_TOKEN missing — no calls made.")
         return 2
     os.environ["CS_LIVE_POST_APPROVED"] = "false"  # this runner never sends POSTs
+    os.environ.setdefault("CS_POST_DRY_RUN", "true")  # guarded POSTs return a not-sent receipt
     model = os.getenv("CS_LLM_MODEL", "claude-opus-5-5")
     print(f"model={model} effort={os.getenv('CS_LLM_EFFORT', 'low')} knowledge={shared().stats()['documents']} docs")
     report = []
     for tc in tcs:
-        r = await run_tc(tc, args.turns, sim, model)
+        r = await run_tc(tc, args.turns, sim, model, args.untrusted)
         report.append(r)
         v = r["verdict"]
         print(f"{tc}: {'PASS*' if v['pass_heuristic'] else 'CHECK'} bubbles={len(r['steps'])} "
               f"ms={[s['elapsed_ms'] for s in r['steps']]} missing={v['missing']} violations={v['violations']}")
+        partial = ROOT / ".state/live_tc_partial.json"
+        partial.parent.mkdir(exist_ok=True)
+        partial.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf8")
     lat = [s["elapsed_ms"] for r in report for s in r["steps"]]
     summary = {
         "model": model, "tcs": len(report), "pass_heuristic": sum(r["verdict"]["pass_heuristic"] for r in report),
@@ -159,7 +173,7 @@ async def main():
         "cost_usd_agent": round(sum(s["cost_usd"] for r in report for s in r["steps"]), 4),
         "errors": [(r["tc"], s["error"]) for r in report for s in r["steps"] if s["error"]],
     }
-    out = ROOT / ".state/live_tc_report.json"
+    out = ROOT / (".state/live_tc_report_untrusted.json" if args.untrusted else ".state/live_tc_report.json")
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({"summary": summary, "cases": report}, ensure_ascii=False, indent=2, default=str), encoding="utf8")
     print("summary:", summary, "\nreport:", out, "\n* heuristic: expected APIs attempted, no guard violations")
