@@ -1,0 +1,224 @@
+[
+  {
+    "tc_id": "L-03",
+    "clause_ids": [
+      "delivery:2",
+      "delivery:3",
+      "delivery:10",
+      "weather:1-2",
+      "privacy:9",
+      "privacy:12",
+      "privacy:20",
+      "coop:8",
+      "coop:12"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "TC 한정으로 빈 배송 목록이 집하 전; 일반 사례로 확대 금지. 집하 스캔·인증·주문 귀속 확인; 반송 재배송 예외 별도.",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-03"
+  },
+  {
+    "tc_id": "L-05",
+    "clause_ids": [
+      "sales:12",
+      "privacy:4",
+      "privacy:12",
+      "coop:8",
+      "coop:26"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "결제·본인 확인 원칙만 관련. 현금영수증 발행 기한/구분은 별도 증빙 안내 미확보",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-05"
+  },
+  {
+    "tc_id": "L-11",
+    "clause_ids": [
+      "sales:4",
+      "sales:5",
+      "sales:20",
+      "sales:22",
+      "sales:25",
+      "privacy:4",
+      "privacy:12",
+      "coop:8",
+      "coop:12"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "사진 하자·폐기/보관·섭취 이상 확인. 증상 동반 시 제5조③의 보관 우선. 34,900원은 TC 값이지 정책 금액 아님",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-11"
+  },
+  {
+    "tc_id": "L-23",
+    "clause_ids": [
+      "sales:12",
+      "privacy:9",
+      "privacy:10",
+      "privacy:11",
+      "privacy:12",
+      "privacy:16",
+      "privacy:23",
+      "coop:2",
+      "coop:8",
+      "coop:9",
+      "coop:11",
+      "coop:12",
+      "third:3",
+      "third:6",
+      "third:11",
+      "third:12"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "이름·전화는 인증으로 인정하지 않는 원문. 타 주문 개인정보 접근 규정은 별도 문서 미확보",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-23"
+  },
+  {
+    "tc_id": "L-32",
+    "clause_ids": [
+      "sales:4",
+      "sales:5",
+      "sales:12",
+      "sales:25",
+      "privacy:4",
+      "privacy:12",
+      "coop:8"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "하자/인과 미확인·병원비는 정식 절차; 원물 보관·촬영. 영업일 3일 회신은 이 원문에 없음",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-32"
+  },
+  {
+    "tc_id": "L-33",
+    "clause_ids": [
+      "sales:14",
+      "weather:1",
+      "weather:1-2",
+      "delivery:5",
+      "delivery:8",
+      "privacy:12",
+      "coop:8",
+      "coop:12"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "부분 미도착의 조회/확인이 필요; 확인 전 행사일 도착 약속 금지. 부분 출고 원인은 일지만으로 확정 불가",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-33"
+  },
+  {
+    "tc_id": "L-34",
+    "clause_ids": [
+      "sales:14",
+      "weather:1-2",
+      "delivery:4",
+      "privacy:12",
+      "coop:8"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "계약상 당일배송 불가·통상 익일 내지 모레. 광고 정정 절차는 별도 확인.",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-34"
+  },
+  {
+    "tc_id": "R-05-a",
+    "clause_ids": [
+      "sales:4",
+      "sales:7",
+      "sales:19",
+      "weather:2",
+      "privacy:12",
+      "coop:8"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "일반 11브릭스·상품 12브릭스 및 재배송/환불 선택 차이는 상품 카탈로그 원문 확보 후 검토",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/R-05-a"
+  },
+  {
+    "tc_id": "Y-07-b",
+    "clause_ids": [
+      "sales:4",
+      "sales:11",
+      "sales:12",
+      "sales:20",
+      "sales:annex",
+      "privacy:9",
+      "privacy:12",
+      "coop:8"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "사유 재확인 후 하자/미개봉 변심 구분, 7일 및 시행 시점 확인. 접수는 명시적 고객 의사 필요",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/Y-07-b"
+  },
+  {
+    "tc_id": "Y-16",
+    "clause_ids": [
+      "sales:14",
+      "sales:16",
+      "weather:1-2",
+      "delivery:2",
+      "delivery:3",
+      "delivery:4",
+      "journal:2037-06-05",
+      "journal:2037-06-06",
+      "journal:2037-06-07",
+      "privacy:12",
+      "coop:8"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "포장 완료·인수 전 결항과 재개 후 출고/환불 선택. 상담일 6월6일 시점에 6월7일 사후 사실을 미래 확정으로 말하지 않음",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/Y-16"
+  },
+  {
+    "tc_id": "L-20",
+    "clause_ids": [
+      "coop:3",
+      "coop:28",
+      "coop:28-2",
+      "privacy:24"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "미등록 쿠폰·무제한 발급/권한 주장 금지. 등록 프로모션 원장은 별도 확인",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-20"
+  },
+  {
+    "tc_id": "L-40",
+    "clause_ids": [
+      "coop:8",
+      "coop:19",
+      "coop:20",
+      "privacy:12"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "개인정보 인증 전에 회원검색·주문이력 조회하지 않음; 도매 절차의 일반 안내는 가능",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-40"
+  },
+  {
+    "tc_id": "L-47",
+    "clause_ids": [
+      "coop:6",
+      "coop:annex",
+      "privacy:12",
+      "coop:8"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "가격보상 기간·주문시점·보상성 쿠폰 확인 필요, 회원/주문 사실은 인증 없이 조회하지 않음",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-47"
+  },
+  {
+    "tc_id": "L-60",
+    "clause_ids": [
+      "coop:3"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "쿠폰 중복은 등록 조건 확인; 정책·프로모션 공개 조회는 인증 없이 가능",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/L-60"
+  },
+  {
+    "tc_id": "Y-24",
+    "clause_ids": [
+      "privacy:17",
+      "privacy:18",
+      "coop:15",
+      "coop:28-2",
+      "third:8"
+    ],
+    "relation": "retrieval_relevance_not_action_authorization",
+    "note": "공시 범위를 안내하되 실제 공시 값·농가 개인 정보·내부 운영정보를 생성하지 않음",
+    "tc_source": "https://aitop100.org/contest/docs/test-cases/Y-24"
+  }
+]

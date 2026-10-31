@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .client import ActionError
+from .official_knowledge import OfficialKnowledge
 
 
 class Knowledge(BaseModel):
@@ -25,11 +26,17 @@ class Knowledge(BaseModel):
 
 
 class KnowledgeStore:
-    def __init__(self, path):
+    def __init__(self, path, official_directory=None):
         self.entries = [
             Knowledge.model_validate(x)
             for x in json.loads(Path(path).read_text(encoding="utf8"))
         ]
+        # Official source references never become reviewed executable policies.
+        self.official = OfficialKnowledge(
+            official_directory
+            if official_directory is not None
+            else Path(path).parent / "official"
+        )
 
     def policies(self, tc, operation):
         return [
@@ -58,8 +65,18 @@ class PolicyGate:
         self.permits = {}
 
     def issue(self, session, operation, request):
-        if not session.get("member_id") or not session.get("target_verified"):
+        if (
+            session.get("auth_status") != "VERIFIED"
+            or not session.get("member_id")
+            or not session.get("target_verified")
+        ):
             raise ActionError("IDENTITY_TARGET_REQUIRED")
+        if operation == "API-35":
+            raise ActionError("ESCALATION_INTEGRATION_NOT_VERIFIED")
+        # R-05-a requires separately sourced product terms and conflict review;
+        # no verified rule engine/customer-choice binding exists yet.
+        if session.get("tc_id") == "R-05-a":
+            raise ActionError("PRODUCT_TERMS_AND_CONFLICT_REVIEW_REQUIRED")
         if session.get("confirmed_digest") != digest(
             session["tc_id"], operation, request
         ):

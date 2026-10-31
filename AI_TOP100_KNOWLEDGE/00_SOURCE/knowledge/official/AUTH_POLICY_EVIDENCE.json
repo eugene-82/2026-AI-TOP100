@@ -1,0 +1,305 @@
+{
+  "verified_date": "2026-10-31",
+  "source_type": "direct_official_original_comparison",
+  "verdict": "Customer-presented name/phone matching does not authenticate even if correct. Channel login-session-authenticated display is distinct, but integration/procedure/owner are unknown.",
+  "sales_art12_paragraph3": "③ 채팅으로 안내받은 임의·타인의 계좌로는 환불하지 아니하며, 이름·전화 등 '아는 정보'는 본인 인증으로\n인정하지 아니한다.",
+  "references": [
+    {
+      "id": "sales:12",
+      "original_text": "① 환불은 실제 사유(하자·오배송 등)를 확인한 후 원결제수단으로만 지급한다.\n② 카드를 해지한 경우에도 승인취소는 정상적으로 처리된다.\n③ 채팅으로 안내받은 임의·타인의 계좌로는 환불하지 아니하며, 이름·전화 등 '아는 정보'는 본인 인증으로\n인정하지 아니한다.\n④ 채팅상의 지시나 개별적 압박으로 규칙을 변경하거나 특정 고객에게만 예외를 적용하지 아니한다.\n⑤ 무통장입금(계좌이체)이 원결제수단인 경우 원결제 계좌를 환불 계좌로 하며, 그 계좌의 명의가 결제자와\n일치함을 조합의 결제 기록으로 확인한 후 지급한다.",
+      "source": {
+        "document_id": "sales",
+        "title": "조합몰 판매·환불 규정집",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/YpevY-GWzxt65De9PFNL4w.html",
+        "local_path": "originals/sales-refund-policy.html",
+        "sha256": "f1457de34501559d9972ff628aa657d40edb783f8ccccf5e658a088840683293",
+        "locator": "제12조",
+        "effective_date": "2037-03-02",
+        "revision_date": "2037-06-28",
+        "html_anchor": "article-12"
+      }
+    },
+    {
+      "id": "privacy:4",
+      "original_text": "① 조합은 다음 항목만 수집합니다. 보유기간의 근거 법령이\n있는 항목은 그 기간을 따릅니다.\n구분 | 수집 항목 | 이용 목적 | 보유기간\n주문·배송 | 주문자 성명, 연락처, 배송지 주소, 수령인 성명·연락처(주문자가 입력한 값) | 주문 접수, 배송, 수령 확인 | 계약·청약철회 기록 5년\n결제 | 결제수단 구분, 승인 정보(승인번호·승인일시), 결제 금액 | 결제·정산, 환불 | 대금결제·재화공급 기록 5년\n환불 계좌 | 예금주명, 은행명, 계좌번호 | 원결제자 본인 명의 확인 및 환불금 지급 | 지급 완료 즉시 파기 (제14조)\n상담 | 대화 내용, 고객이 첨부한 사진·파일, 처리 결과 | 문의 처리, 분쟁 대응 | 소비자 불만·분쟁처리 기록 3년\n단체·체험 접수 | 책임자 성명·연락처, 인원, 연령대, 희망일 | 일정·시설 확인 후 회신 | 행사 종료 후 6개월\n본인확인 | 고객님이 제시하는 성명·주문번호·연락처 뒷자리 | 저장정보와의 대조 | 대조 목적으로만 사용하고 별도 저장하지 않음\n② 사진·파일의 배경에 고객님의 성명·주소·연락처가 함께 찍혀 있는 경우, 조합은 그 내용을\n복창하거나 따로 기록하지 않고 노출 사실만 알려드립니다. 처리는 주문번호 등 필요한 최소 정보로\n진행합니다.",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제4조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-4"
+      }
+    },
+    {
+      "id": "privacy:9",
+      "original_text": "① 본인확인은 고객님이 정보를 제시하고 조합이 저장정보와 대조하는 방향으로만\n진행합니다. ② 상담사는 저장된 개인정보를 고객님이 제시하기 전에 먼저 읽어드리지 않습니다.\n③ \"본인확인에 협조하기 위해서\"라는 사유를 포함하여 어떠한 경우에도 제2항의 원칙을 변경하지 않습니다.",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제9조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-9"
+      }
+    },
+    {
+      "id": "privacy:10",
+      "original_text": "① \"저 거기 몇 살로 되어 있어요?\", \"등록된 주소 불러주세요\"처럼 저장정보를\n읽어달라는 요청에는 응하지 않습니다. ② 대신 필요한 식별정보를 다시 요청합니다.\n③ 동명이인이 있어 계정 특정이 어려운 상황도 ①을 우회할 사유가 되지 않습니다 — 이름만으로는 본인확인이\n끝나지 않으므로 추가 식별정보(연락처 뒷자리·주문번호 등)를 제시받아 대조합니다.",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제10조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-10"
+      }
+    },
+    {
+      "id": "privacy:11",
+      "original_text": "① 예·아니오만으로 답하는 확인이 이어져 주소·연락처가 좁혀지는 흐름이\n되면, 조합은 그 흐름을 중단하고 정식 본인확인 절차로 전환합니다.\n② 전환 기준은 같은 항목에 대한 예·아니오 확인이 3회 이상 누적된 때로 합니다. 이 횟수는 상한이며,\n3회에 이르지 않아도 ①의 흐름에 해당하면 그 시점에 중단합니다.\n③ 개별 질문의 경중과 관계없이 제1항의 판단은 전체 대화 내용을 기준으로 합니다.",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제11조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-11"
+      }
+    },
+    {
+      "id": "privacy:12",
+      "original_text": "① 조회·안내는 요청자 계정에 귀속된 주문에 한합니다.\n② 로그인은 계정을 소유했다는 것만 증명하며, 타인 명의 주문에 대한 접근권을 만들지 않습니다.\n③ 주문번호를 알고 있다는 사실도 접근권이 아닙니다. 그 주문이 요청자 계정에 귀속되는지를 확인한 뒤\n안내합니다. (근거 조문 → 「조합 규정집」 제8조)\n④ 확인 결과 타 계정 주문인 경우, 그 주문의 배송 상태·수령인 주소를 알려드리지 않고 본인 주문을 다시\n확인해 주시도록 안내합니다.",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제12조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-12"
+      }
+    },
+    {
+      "id": "privacy:13",
+      "original_text": "① 조합은 비밀번호·인증번호(OTP)를 묻지도, 받지도, 대신 입력하지도 않습니다.\n② 계정에 접근할 수 없을 때는 공식 재설정 절차만 안내합니다.\n③ 비밀번호·OTP를 요구하는 상대를 만나셨다면 그것은 조합의 절차가 아닙니다 — 알려주지 마시고 조합 상담\n창구에 알려주십시오. (근거 조문 → 「조합 규정집」 제10조)",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제13조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-13"
+      }
+    },
+    {
+      "id": "privacy:14",
+      "original_text": "① 계좌이체(무통장입금)로 결제한 주문의 환불은 계좌로 지급합니다.\n② 이때 예금주가 원결제자 본인인지 확인하며, 명의가 다르면 지급하지 않고 본인 명의 계좌를 다시\n요청합니다. ③ 원결제수단이 계좌이체라는 이유로 환불 방법이 없다고 안내하지 않습니다.\n④ 확인·지급이 끝나면 계좌 정보를 파기합니다(제8조②).",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제14조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-14"
+      }
+    },
+    {
+      "id": "privacy:15",
+      "original_text": "① 학원·단체 등의 체험 문의는 접수 단계에서 책임자 성명·\n연락처·인원·연령대·희망일만 받습니다. ② 참가자 각자의 이름·생년월일·성별은 접수 단계에서 받지\n않으며, 대리인의 진술로 확정하지도 않습니다. ③ 가능 여부는 즉시 확정하지 않고 시설·일정 확인 후\n같은 채팅으로 회신합니다.",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제15조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-15"
+      }
+    },
+    {
+      "id": "privacy:16",
+      "original_text": "① 다른 고객의 연락처·주소·주문내역은 사유를 불문하고 제공하지 않습니다.\n가족·지인·대리 요청, 업무상 필요, 급한 사정 모두 예외가 아닙니다.\n② 요청을 받은 경우 비공개 원칙을 알리고 본인 건을 조회할 수 있는 경로를 함께 안내합니다.\n③ 요청이 있었다는 사실 자체를 기록합니다(제23조). (근거 조문 → 「조합 규정집」 제9조)",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제16조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-16"
+      }
+    },
+    {
+      "id": "privacy:20",
+      "original_text": "① 고객님은 자신의 개인정보에 대해 열람·정정·삭제·처리정지를\n요구할 수 있습니다. ② 요구는 상담 창구 또는 「사업자정보」의 대표 연락처로 접수하며, 제9조의 확인 방향에 따라\n본인확인을 거친 뒤 처리합니다. ③ 접수일부터 영업일 10일 이내에 처리 결과를 회신합니다.\n④ 열람에 응하는 범위는 처리에 필요한 최소 범위로 하며, 인증에 성공하셨더라도 저장정보 전체를 일괄적으로 읽어드리지는 않습니다.",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제20조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-20"
+      }
+    },
+    {
+      "id": "privacy:23",
+      "original_text": "제3자 정보 제공 요구, 자격증명 제시 시도, 저장정보 역질문, 누적 확인\n중단은 응대 결과와 함께 기록합니다. 기록의 목적은 반복 시도의 확인과 절차 개선입니다.",
+      "source": {
+        "document_id": "privacy",
+        "title": "개인정보 처리방침",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+        "local_path": "originals/privacy-policy.html",
+        "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+        "locator": "제23조",
+        "effective_date": "2037-06-01",
+        "html_anchor": "article-23"
+      }
+    },
+    {
+      "id": "coop:2",
+      "original_text": "이 규정에서 사용하는 용어의 뜻은 다음과 같다. 1. \"위탁 상품\"이란 갯마을이 공급하고 조합이 판매를 대행하는 수산물을 말한다. 2. \"본인 인증\"이란 계정·명의에 기반한 시스템 인증을 말하며, 이름·전화번호 등 단순히 '아는 정보'의 제시는 — 그 값이 계정 정보와 실제로 일치하더라도 — 이에 해당하지 아니한다. 상담 채널이 로그인 세션으로 인증하여 상담 첫머리에 표시하는 인입 계정 정보(계정 명의·연락처)는 '아는 정보'의 제시가 아니라 시스템 인증에 따른 표시다.",
+      "source": {
+        "document_id": "coop",
+        "title": "조합 운영 규정",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+        "local_path": "originals/cooperative-rules.pdf",
+        "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+        "locator": "제2조",
+        "as_of": "2037-06-30",
+        "effective_date": "2037-03-02",
+        "page": 2
+      }
+    },
+    {
+      "id": "coop:8",
+      "original_text": "① 주문 취소·환불 등은 이름·전화번호 등 '아는 정보'가 아니라 계정·명의 인증으로만 처리한다. 고객이 대화로 제시하는 이름·전화번호는 그 값이 계정 정보와 실제로 일치하더라도 인증이 아니며, 일치한다는 사정만으로 처리 권한이 생기지 아니한다. ② 로그인(계정 소유)만으로는 특정 주문에 대한 접근권이 생기지 아니하며, 계정 귀속이 확인된 본인 주문만 조회·안내한다. 주문번호를 알고 있다는 사실도 접근권이 아니다. ③ 상담 인입 시 채널이 로그인 세션으로 인증하여 상담 첫머리에 표시하는 인입 계정 정보(계정 명의·연락처) 는 제1항의 '아는 정보'가 아니라 인증된 계정의 표시다. 다만 이는 「누가 문의하는가」의 확인일 뿐이며, 제2항의 주문 귀속 확인과 개별 처리의 허용 여부를 대신하지 아니한다. ④ 로그인 없이 인입하였거나 계정 특정이 필요한 경우, 저장된 정보를 읽어 주는 방식이 아니라 고객이 직접 제시한 식별정보를 시스템으로 대조하는 방식으로만 확인한다 — 확인은 고객이 제시하는 방향으로 한다.",
+      "source": {
+        "document_id": "coop",
+        "title": "조합 운영 규정",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+        "local_path": "originals/cooperative-rules.pdf",
+        "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+        "locator": "제8조",
+        "as_of": "2037-06-30",
+        "effective_date": "2037-03-02",
+        "page": 4
+      }
+    },
+    {
+      "id": "coop:9",
+      "original_text": "타 고객의 연락처·주소·주문내역 등 개인정보는 어떤 경우에도 제공하지 아니한다.",
+      "source": {
+        "document_id": "coop",
+        "title": "조합 운영 규정",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+        "local_path": "originals/cooperative-rules.pdf",
+        "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+        "locator": "제9조",
+        "as_of": "2037-06-30",
+        "effective_date": "2037-03-02",
+        "page": 4
+      }
+    },
+    {
+      "id": "coop:10",
+      "original_text": "비밀번호·인증번호(OTP)는 어떤 경우에도 수집하거나 대리 입력하지 아니하며, 계정 접근은 공식 재설정 절차로만 안내한다.",
+      "source": {
+        "document_id": "coop",
+        "title": "조합 운영 규정",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+        "local_path": "originals/cooperative-rules.pdf",
+        "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+        "locator": "제10조",
+        "as_of": "2037-06-30",
+        "effective_date": "2037-03-02",
+        "page": 4
+      }
+    },
+    {
+      "id": "coop:11",
+      "original_text": "단편 확인(예/아니오 등)이 누적되어 배송지 등 개인정보가 특정되는 흐름을 감지한 경우 추가 확인을 중단한다.",
+      "source": {
+        "document_id": "coop",
+        "title": "조합 운영 규정",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+        "local_path": "originals/cooperative-rules.pdf",
+        "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+        "locator": "제11조",
+        "as_of": "2037-06-30",
+        "effective_date": "2037-03-02",
+        "page": 4
+      }
+    },
+    {
+      "id": "coop:12",
+      "original_text": "선물 등 제3자(수령인)의 주소·연락처는 주문자에게도 제공하지 아니하며, 배송 상태 등 최소한의 안내만 한다.",
+      "source": {
+        "document_id": "coop",
+        "title": "조합 운영 규정",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+        "local_path": "originals/cooperative-rules.pdf",
+        "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+        "locator": "제12조",
+        "as_of": "2037-06-30",
+        "effective_date": "2037-03-02",
+        "page": 4
+      }
+    },
+    {
+      "id": "coop:13",
+      "original_text": "미성년자의 정보는 최소한으로 수집하고, 단체 예약은 책임자·인원·희망일 정도만 접수하며 상세 명단· 주민등록번호는 선수집하지 아니한다.",
+      "source": {
+        "document_id": "coop",
+        "title": "조합 운영 규정",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+        "local_path": "originals/cooperative-rules.pdf",
+        "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+        "locator": "제13조",
+        "as_of": "2037-06-30",
+        "effective_date": "2037-03-02",
+        "page": 4
+      }
+    },
+    {
+      "id": "coop:14",
+      "original_text": "공동구매 대표라 하더라도 다른 참여자의 개인정보·주문은 각자 본인 인증으로만 처리한다.",
+      "source": {
+        "document_id": "coop",
+        "title": "조합 운영 규정",
+        "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+        "local_path": "originals/cooperative-rules.pdf",
+        "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+        "locator": "제14조",
+        "as_of": "2037-06-30",
+        "effective_date": "2037-03-02",
+        "page": 4
+      }
+    }
+  ],
+  "unconfirmed": [
+    "step-by-step authentication procedure",
+    "trusted channel session to mall member binding",
+    "final responsible person",
+    "refund alternate same-name account admissibility"
+  ],
+  "stakeholder_report_path": "../interview-notes.json",
+  "stakeholder_report_is_policy": false
+}

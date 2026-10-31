@@ -1,0 +1,26 @@
+{
+  "verified_date": "2026-10-31",
+  "pytest": {
+    "passed": 250,
+    "failed": 0,
+    "seconds": 10.2
+  },
+  "ruff": "passed",
+  "compileall": "passed",
+  "git_diff_check": "passed",
+  "new_policy_clauses": 57,
+  "total_policy_clauses": 88,
+  "total_search_records": 104,
+  "linked_public_tcs": 15,
+  "open_reviews": 3,
+  "protected_file_hashes": {
+    "main.py": "8723d3bddba57d5a128f9031ff4d4586e98c5179ee2a010f1a47c5e11eb6a05d",
+    "Procfile": "784bb84212c0dc5089212acf9cca22921bb27348bbd94037b88ac2b116d840d5",
+    ".env.example": "aa61110e0c7aafdcdba3feb5f3b0d6023bab37fb2cd009673778121c44cb93f2"
+  },
+  "live_api_calls_performed": false,
+  "deployment_performed": false,
+  "actual_customer_database_opened": false,
+  "report": "AUTHENTICATION_REVIEW.md",
+  "official_originals_and_compiled_artifacts": "manifest.json"
+}

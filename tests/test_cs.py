@@ -175,6 +175,7 @@ def test_no_policy_no_post(tmp_path):
     state = {
         "tc_id": "L-03",
         "member_id": "own",
+        "auth_status": "VERIFIED",
         "target_verified": True,
         "confirmed_digest": digest("L-03", "API-24", req),
         "evidence": {},
@@ -209,6 +210,7 @@ def test_confirm_exact_request_and_single_use(tmp_path):
     state = {
         "tc_id": "L-03",
         "member_id": "own",
+        "auth_status": "VERIFIED",
         "target_verified": True,
         "confirmed_digest": digest("L-03", "API-24", req),
         "evidence": {"API-11": []},
@@ -257,7 +259,12 @@ def test_rate_limit_retry_after_and_total(tmp_path):
 def test_other_customer_order_never_exposed(tmp_path):
     async def run():
         c = type("Client", (), {})()
-        state = {"member_id": "own", "target": "100100033", "evidence": {}}
+        state = {
+            "auth_status": "VERIFIED",
+            "member_id": "own",
+            "target": "100100033",
+            "evidence": {},
+        }
         tools = CSTools(c, state, None)
 
         async def fetch(*args):
@@ -312,6 +319,7 @@ def test_policy_stub_receipt_not_completed(tmp_path):
     session = {
         "tc_id": "L-03",
         "member_id": "own",
+        "auth_status": "VERIFIED",
         "target_verified": True,
         "evidence": {"API-11": []},
         "confirmed_digest": digest("L-03", "API-24", req),

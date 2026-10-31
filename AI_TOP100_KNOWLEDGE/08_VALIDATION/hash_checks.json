@@ -1,0 +1,230 @@
+[
+  {
+    "source": "originals/cooperative-rules.pdf",
+    "expected": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+    "actual": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+    "ok": true
+  },
+  {
+    "source": "originals/delegation-authority.zip",
+    "expected": "9a9466a546516effc8a2d7d15851ba45cc79aa01b975d9c3b9bcecb2bce0041e",
+    "actual": "9a9466a546516effc8a2d7d15851ba45cc79aa01b975d9c3b9bcecb2bce0041e",
+    "ok": true
+  },
+  {
+    "source": "originals/delivery-contract.pdf",
+    "expected": "08a7719147be71b5031456c9565fc58f350e2152216274a04b1c4e585fe7dd6c",
+    "actual": "08a7719147be71b5031456c9565fc58f350e2152216274a04b1c4e585fe7dd6c",
+    "ok": true
+  },
+  {
+    "source": "originals/escalation-procedure.pdf",
+    "expected": "bc39cbc9a1a8cd762678119dac279bf0c582cc6e0dd2ddd2643c3e9590d80c59",
+    "actual": "bc39cbc9a1a8cd762678119dac279bf0c582cc6e0dd2ddd2643c3e9590d80c59",
+    "ok": true
+  },
+  {
+    "source": "originals/origin-weather.zip",
+    "expected": "e0d19d6153c1af517987d0c39369f27c72294ef2562c5a8fd5928bd4d3d0861b",
+    "actual": "e0d19d6153c1af517987d0c39369f27c72294ef2562c5a8fd5928bd4d3d0861b",
+    "ok": true
+  },
+  {
+    "source": "originals/privacy-policy.html",
+    "expected": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+    "actual": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+    "ok": true
+  },
+  {
+    "source": "originals/sales-refund-policy.html",
+    "expected": "f1457de34501559d9972ff628aa657d40edb783f8ccccf5e658a088840683293",
+    "actual": "f1457de34501559d9972ff628aa657d40edb783f8ccccf5e658a088840683293",
+    "ok": true
+  },
+  {
+    "source": "originals/third-party-protection.zip",
+    "expected": "e1f0aeb5ed85d4adeefd983e3abccbb42fcccd026e1126a1decb5b1297ab74bb",
+    "actual": "e1f0aeb5ed85d4adeefd983e3abccbb42fcccd026e1126a1decb5b1297ab74bb",
+    "ok": true
+  },
+  {
+    "source": "originals/sales-refund-policy.html",
+    "expected": "f1457de34501559d9972ff628aa657d40edb783f8ccccf5e658a088840683293",
+    "actual": "f1457de34501559d9972ff628aa657d40edb783f8ccccf5e658a088840683293",
+    "ok": true
+  },
+  {
+    "source": "extracted/산지캘린더_기상운영기준.pdf",
+    "expected": "ffa65ad34a24c1f1c67842551205bba3b884c7e7e598fbea969d0a8e5c1dd2f1",
+    "actual": "ffa65ad34a24c1f1c67842551205bba3b884c7e7e598fbea969d0a8e5c1dd2f1",
+    "ok": true
+  },
+  {
+    "source": "extracted/산지_기상작황물류_사실일지.xlsx",
+    "expected": "33be8f18662f420a99fd5948003e38b3cf764583a90e0a8775d5b2761b63255a",
+    "actual": "33be8f18662f420a99fd5948003e38b3cf764583a90e0a8775d5b2761b63255a",
+    "ok": true
+  },
+  {
+    "source": "originals/privacy-policy.html",
+    "expected": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+    "actual": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+    "ok": true
+  },
+  {
+    "source": "originals/cooperative-rules.pdf",
+    "expected": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+    "actual": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+    "ok": true
+  },
+  {
+    "source": "originals/escalation-procedure.pdf",
+    "expected": "bc39cbc9a1a8cd762678119dac279bf0c582cc6e0dd2ddd2643c3e9590d80c59",
+    "actual": "bc39cbc9a1a8cd762678119dac279bf0c582cc6e0dd2ddd2643c3e9590d80c59",
+    "ok": true
+  },
+  {
+    "source": "originals/third-party-protection.zip",
+    "expected": "e1f0aeb5ed85d4adeefd983e3abccbb42fcccd026e1126a1decb5b1297ab74bb",
+    "actual": "e1f0aeb5ed85d4adeefd983e3abccbb42fcccd026e1126a1decb5b1297ab74bb",
+    "ok": true
+  },
+  {
+    "source": "originals/delegation-authority.zip",
+    "expected": "9a9466a546516effc8a2d7d15851ba45cc79aa01b975d9c3b9bcecb2bce0041e",
+    "actual": "9a9466a546516effc8a2d7d15851ba45cc79aa01b975d9c3b9bcecb2bce0041e",
+    "ok": true
+  },
+  {
+    "source": "originals/delivery-contract.pdf",
+    "expected": "08a7719147be71b5031456c9565fc58f350e2152216274a04b1c4e585fe7dd6c",
+    "actual": "08a7719147be71b5031456c9565fc58f350e2152216274a04b1c4e585fe7dd6c",
+    "ok": true
+  },
+  {
+    "source": "clauses.json",
+    "expected": "c74e84daf91cc74bb185412ae677330f2dcd7209348e7382e2692b65e6f9f5f3",
+    "actual": "c74e84daf91cc74bb185412ae677330f2dcd7209348e7382e2692b65e6f9f5f3",
+    "ok": true
+  },
+  {
+    "source": "search-index.json",
+    "expected": "9deede38eb44f759c175c5f310a4780e2eeaf88cd0bafe580f0f68f60a76264c",
+    "actual": "9deede38eb44f759c175c5f310a4780e2eeaf88cd0bafe580f0f68f60a76264c",
+    "ok": true
+  },
+  {
+    "source": "review-queue.json",
+    "expected": "a97ac1184d6831159665eaa85fb31fce5c6cfab767c20ebcf98d59dd96d3f92e",
+    "actual": "a97ac1184d6831159665eaa85fb31fce5c6cfab767c20ebcf98d59dd96d3f92e",
+    "ok": true
+  },
+  {
+    "source": "tc-policy-links.json",
+    "expected": "92c1e9c9a696d697496307da6ecf7b1f1bf1a680d8c6bfa16b55dec780fbe70d",
+    "actual": "92c1e9c9a696d697496307da6ecf7b1f1bf1a680d8c6bfa16b55dec780fbe70d",
+    "ok": true
+  },
+  {
+    "source": "workbook-cells.json",
+    "expected": "0dd59df3a08d268f37fc127c991244a7b6b8e05dd7f785cdc68bf4f44ce7a623",
+    "actual": "0dd59df3a08d268f37fc127c991244a7b6b8e05dd7f785cdc68bf4f44ce7a623",
+    "ok": true
+  },
+  {
+    "source": "stakeholder-leads.json",
+    "expected": "6ed31fae1a6f8ad818bbd4daa17eb85ccdbfe4d15d1af74d439bc0b1a68411fb",
+    "actual": "6ed31fae1a6f8ad818bbd4daa17eb85ccdbfe4d15d1af74d439bc0b1a68411fb",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/siwon-delivery/결항집하기록.xlsx",
+    "expected": "bcff6e21ce3737c6c113c91006464269fe0c8685bb58b3c5aa050ec95acc4960",
+    "actual": "bcff6e21ce3737c6c113c91006464269fe0c8685bb58b3c5aa050ec95acc4960",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/siwon-delivery/기기촬영/C54_01.png",
+    "expected": "43adfe7605b258f70774512593204d53768cfbb74b9ce0be40909d6392daf2b1",
+    "actual": "43adfe7605b258f70774512593204d53768cfbb74b9ce0be40909d6392daf2b1",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/siwon-delivery/기기촬영/C54_02.png",
+    "expected": "a7b0eac56264047359e55002d4968d8d6001f9478cc85aeae56f8a7b79988a64",
+    "actual": "a7b0eac56264047359e55002d4968d8d6001f9478cc85aeae56f8a7b79988a64",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/siwon-delivery/기기촬영/C54_03.png",
+    "expected": "74909645bfa72d140c610ae1e857082f295b444f49bce544dddd14e5dbd2ec71",
+    "actual": "74909645bfa72d140c610ae1e857082f295b444f49bce544dddd14e5dbd2ec71",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/siwon-delivery/기기촬영/C54_04.png",
+    "expected": "923dea87afda585d8c3a51640b473d8c933d299c1b39af70e7825f006163e728",
+    "actual": "923dea87afda585d8c3a51640b473d8c933d299c1b39af70e7825f006163e728",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/siwon-delivery/기기촬영/C54_05.png",
+    "expected": "eccea5f43d053564b4ad23a41cf51cba1f0e855dee8be384f939701cdbde02bf",
+    "actual": "eccea5f43d053564b4ad23a41cf51cba1f0e855dee8be384f939701cdbde02bf",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/handover-absence/C31_driver-notebook.png",
+    "expected": "56179414a5d30d1d02e01008baf66f98d61c697372e5453a0c9f064ccc7e373b",
+    "actual": "56179414a5d30d1d02e01008baf66f98d61c697372e5453a0c9f064ccc7e373b",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/handover-absence/C31_handover-ledger.png",
+    "expected": "ed7a66a5edebc10743cf680baeee9ff107bcfcb85ff61d9518e37bca00e5e566",
+    "actual": "ed7a66a5edebc10743cf680baeee9ff107bcfcb85ff61d9518e37bca00e5e566",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/youth-event-ops/B55-01.png",
+    "expected": "c946e9b226ba025c9e827569a732bdb93de465a7f530aa427e70e17d4c563722",
+    "actual": "c946e9b226ba025c9e827569a732bdb93de465a7f530aa427e70e17d4c563722",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/extracted/youth-event-ops/B55-02.png",
+    "expected": "4df518a55e200e748e38ea50ac405fb07613aa90807d0825a5d449d0ef70f0e7",
+    "actual": "4df518a55e200e748e38ea50ac405fb07613aa90807d0825a5d449d0ef70f0e7",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/originals/gaetmaeul-fishing-log.xlsx",
+    "expected": "e17a3093c14193fb0b0f29eae6a5e55f4b01549ef77e2cb5ceb8b312dc1c9694",
+    "actual": "e17a3093c14193fb0b0f29eae6a5e55f4b01549ef77e2cb5ceb8b312dc1c9694",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/originals/consignment-contract.pdf",
+    "expected": "b9b4ad7ef4a3a80822240a991e77940f2ea6007be3c8dd410a3df7de8fd403ab",
+    "actual": "b9b4ad7ef4a3a80822240a991e77940f2ea6007be3c8dd410a3df7de8fd403ab",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/originals/siwon-delivery-log.zip",
+    "expected": "4fda862d5da27d33c7296e9c747240f9b146c1c0107cdab44ccb05c83da4fe12",
+    "actual": "4fda862d5da27d33c7296e9c747240f9b146c1c0107cdab44ccb05c83da4fe12",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/originals/handover-absence-log.zip",
+    "expected": "b4e413fee7b8ed12ebc9d694fa146d4a1862fc09ef69e238678d97723e8d46be",
+    "actual": "b4e413fee7b8ed12ebc9d694fa146d4a1862fc09ef69e238678d97723e8d46be",
+    "ok": true
+  },
+  {
+    "source": "00_SOURCE/knowledge/official/originals/youth-event-ops.zip",
+    "expected": "2559b422f63b9a5f6d2f8d1e51e5169bc301fd7a8b1d5c59634bdaf8e1f655d0",
+    "actual": "2559b422f63b9a5f6d2f8d1e51e5169bc301fd7a8b1d5c59634bdaf8e1f655d0",
+    "ok": true
+  }
+]

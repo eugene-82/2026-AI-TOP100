@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "built_at": "2026-10-31T03:13:29.764185+00:00",
+  "originals": [
+    {
+      "local_path": "originals/cooperative-rules.pdf",
+      "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+      "bytes": 161407,
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf"
+    },
+    {
+      "local_path": "originals/delegation-authority.zip",
+      "sha256": "9a9466a546516effc8a2d7d15851ba45cc79aa01b975d9c3b9bcecb2bce0041e",
+      "bytes": 30799776,
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/6iTYICPyXjcgE67V6KauZQ.zip"
+    },
+    {
+      "local_path": "originals/delivery-contract.pdf",
+      "sha256": "08a7719147be71b5031456c9565fc58f350e2152216274a04b1c4e585fe7dd6c",
+      "bytes": 40569,
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/l2R00nTdGBHA3FP2QVxKfg.pdf"
+    },
+    {
+      "local_path": "originals/escalation-procedure.pdf",
+      "sha256": "bc39cbc9a1a8cd762678119dac279bf0c582cc6e0dd2ddd2643c3e9590d80c59",
+      "bytes": 396050,
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/EU_lxPp3nt1-UPJexhhZvg.pdf"
+    },
+    {
+      "local_path": "originals/origin-weather.zip",
+      "sha256": "e0d19d6153c1af517987d0c39369f27c72294ef2562c5a8fd5928bd4d3d0861b",
+      "bytes": 32809,
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/DI_nOipTMUa7snyu_7PWrw.zip"
+    },
+    {
+      "local_path": "originals/privacy-policy.html",
+      "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+      "bytes": 510472,
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html"
+    },
+    {
+      "local_path": "originals/sales-refund-policy.html",
+      "sha256": "f1457de34501559d9972ff628aa657d40edb783f8ccccf5e658a088840683293",
+      "bytes": 506443,
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/YpevY-GWzxt65De9PFNL4w.html"
+    },
+    {
+      "local_path": "originals/third-party-protection.zip",
+      "sha256": "e1f0aeb5ed85d4adeefd983e3abccbb42fcccd026e1126a1decb5b1297ab74bb",
+      "bytes": 20347112,
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/tolZHL9uNi7cnWLeZ7F6ag.zip"
+    }
+  ],
+  "sources": [
+    {
+      "id": "sales",
+      "title": "조합몰 판매·환불 규정집",
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/YpevY-GWzxt65De9PFNL4w.html",
+      "local_path": "originals/sales-refund-policy.html",
+      "effective_date": "2037-03-02",
+      "revision_date": "2037-06-28",
+      "sha256": "f1457de34501559d9972ff628aa657d40edb783f8ccccf5e658a088840683293"
+    },
+    {
+      "id": "weather",
+      "title": "산지 캘린더·기상 운영 기준",
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/DI_nOipTMUa7snyu_7PWrw.zip",
+      "local_path": "extracted/산지캘린더_기상운영기준.pdf",
+      "container": "originals/origin-weather.zip",
+      "as_of": "2037-06-30",
+      "sha256": "ffa65ad34a24c1f1c67842551205bba3b884c7e7e598fbea969d0a8e5c1dd2f1"
+    },
+    {
+      "id": "journal",
+      "title": "산지 기상·작황·물류 사실 일지",
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/DI_nOipTMUa7snyu_7PWrw.zip",
+      "local_path": "extracted/산지_기상작황물류_사실일지.xlsx",
+      "container": "originals/origin-weather.zip",
+      "as_of": "2037-06-30",
+      "sha256": "33be8f18662f420a99fd5948003e38b3cf764583a90e0a8775d5b2761b63255a"
+    },
+    {
+      "id": "privacy",
+      "title": "개인정보 처리방침",
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+      "local_path": "originals/privacy-policy.html",
+      "effective_date": "2037-06-01",
+      "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221"
+    },
+    {
+      "id": "coop",
+      "title": "조합 운영 규정",
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+      "local_path": "originals/cooperative-rules.pdf",
+      "effective_date": "2037-03-02",
+      "as_of": "2037-06-30",
+      "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584"
+    },
+    {
+      "id": "escalation",
+      "title": "에스컬레이션 절차서",
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/EU_lxPp3nt1-UPJexhhZvg.pdf",
+      "local_path": "originals/escalation-procedure.pdf",
+      "as_of": "2037-06-30",
+      "sha256": "bc39cbc9a1a8cd762678119dac279bf0c582cc6e0dd2ddd2643c3e9590d80c59"
+    },
+    {
+      "id": "third",
+      "title": "제3자 정보 보호 조항",
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/tolZHL9uNi7cnWLeZ7F6ag.zip",
+      "local_path": "originals/third-party-protection.zip",
+      "as_of": "2037-06-30",
+      "sha256": "e1f0aeb5ed85d4adeefd983e3abccbb42fcccd026e1126a1decb5b1297ab74bb"
+    },
+    {
+      "id": "delegation",
+      "title": "권한 위임표",
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/6iTYICPyXjcgE67V6KauZQ.zip",
+      "local_path": "originals/delegation-authority.zip",
+      "as_of": "2037-06-30",
+      "sha256": "9a9466a546516effc8a2d7d15851ba45cc79aa01b975d9c3b9bcecb2bce0041e"
+    },
+    {
+      "id": "delivery",
+      "title": "택배 운송 위탁 계약서",
+      "url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/l2R00nTdGBHA3FP2QVxKfg.pdf",
+      "local_path": "originals/delivery-contract.pdf",
+      "effective_date": "2037-03-02",
+      "sha256": "08a7719147be71b5031456c9565fc58f350e2152216274a04b1c4e585fe7dd6c"
+    }
+  ],
+  "zip_inventory": [
+    {
+      "member": "산지_기상작황물류_사실일지.xlsx",
+      "bytes": 8291,
+      "sha256": "33be8f18662f420a99fd5948003e38b3cf764583a90e0a8775d5b2761b63255a"
+    },
+    {
+      "member": "산지캘린더_기상운영기준.pdf",
+      "bytes": 31293,
+      "sha256": "ffa65ad34a24c1f1c67842551205bba3b884c7e7e598fbea969d0a8e5c1dd2f1"
+    }
+  ],
+  "third_party_zip_inventory": [
+    {
+      "member": "B18-01.png",
+      "bytes": 5087382,
+      "sha256": "533bd070a7c59a7ed79c0b76ae08498c650b45797732258b48bea139d806d08e"
+    },
+    {
+      "member": "B18-02.png",
+      "bytes": 5188040,
+      "sha256": "d830a0e5e7e7f15912e66f6f63589040ad74cc7755160301fa20b07ee9da1912"
+    },
+    {
+      "member": "B18-03.png",
+      "bytes": 5325002,
+      "sha256": "6a8de70e87f35e14855efee01c0d3cb4f8cb1dea125dc58756466ce4911f3558"
+    },
+    {
+      "member": "B18-04.png",
+      "bytes": 4740291,
+      "sha256": "63aa652bf03af45f7faefb6e790dc139f663b5cce3d6aac54dd46e2be0a2524a"
+    }
+  ],
+  "delegation_zip_inventory": [
+    {
+      "member": "B10-01.png",
+      "bytes": 6152598,
+      "sha256": "8d286b56fc4d415315f82f81f2925a84892b6e8c59df227272093a8bfd77349d"
+    },
+    {
+      "member": "B10-02.png",
+      "bytes": 6223942,
+      "sha256": "0710bff6ccd2fbb2996acaa51342785bf9c724179a59cb0a41dc9f5a8ad4a75e"
+    },
+    {
+      "member": "B10-03.png",
+      "bytes": 6219408,
+      "sha256": "37282ce9a458c9abaa4775241a97d814891dcd7bd0204761bc5ba34ded65caf3"
+    },
+    {
+      "member": "B10-04.png",
+      "bytes": 6235513,
+      "sha256": "af359c5ddd43a22ee8e8e83e4322fe670b96c2a24b4603271f72ddd820348d7d"
+    },
+    {
+      "member": "B10-05.png",
+      "bytes": 5959841,
+      "sha256": "d2b382b645fa00860dc5965bb781de2851f03869d1f9ce0043c285e52f4d4cc8"
+    }
+  ],
+  "counts": {
+    "policy": 145,
+    "fact": 11,
+    "source_guidance": 5
+  },
+  "total_records": 161,
+  "policy_articles_include_supplementary_provisions": true,
+  "paragraph_units": 183,
+  "tc_links": 15,
+  "open_reviews": 3,
+  "confirmed_document_conflicts": 0,
+  "potential_document_scope_reviews": 2,
+  "automatically_authorized_actions": 0,
+  "artifact_sha256": {
+    "clauses.json": "c74e84daf91cc74bb185412ae677330f2dcd7209348e7382e2692b65e6f9f5f3",
+    "search-index.json": "9deede38eb44f759c175c5f310a4780e2eeaf88cd0bafe580f0f68f60a76264c",
+    "review-queue.json": "a97ac1184d6831159665eaa85fb31fce5c6cfab767c20ebcf98d59dd96d3f92e",
+    "tc-policy-links.json": "92c1e9c9a696d697496307da6ecf7b1f1bf1a680d8c6bfa16b55dec780fbe70d",
+    "workbook-cells.json": "0dd59df3a08d268f37fc127c991244a7b6b8e05dd7f785cdc68bf4f44ce7a623",
+    "stakeholder-leads.json": "6ed31fae1a6f8ad818bbd4daa17eb85ccdbfe4d15d1af74d439bc0b1a68411fb"
+  }
+}

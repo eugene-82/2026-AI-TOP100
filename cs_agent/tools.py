@@ -1,7 +1,8 @@
 import json
-import re
+from dataclasses import asdict
 
 from .client import OPERATIONS, ActionError
+from .escalation import assess
 from .models import INPUTS
 from .policy import digest
 
@@ -29,8 +30,64 @@ def tool_schemas():
     tools.extend(
         [
             {
+                "name": "assess_escalation",
+                "description": "Read-only candidate lane and approval route. Does not submit, authenticate, or approve. Escalation sources and personal-data minimization must be reviewed.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "category": {
+                            "type": "string",
+                            "enum": [
+                                "claim",
+                                "safety",
+                                "dispute",
+                                "legal",
+                                "policy_change",
+                                "price_change",
+                                "authority_change",
+                                "security",
+                                "logistics",
+                                "supply",
+                                "ordinary",
+                                "unknown",
+                            ],
+                        },
+                        "policy_conclusive": {"type": "boolean"},
+                        "amount": {"type": ["number", "null"]},
+                        "special_exception": {"type": ["boolean", "null"]},
+                    },
+                    "required": ["category"],
+                    "additionalProperties": False,
+                },
+            },
+            {
+                "name": "search_policy",
+                "description": "Read official policy/fact references with original clauses, conditions, exceptions, citations and unresolved reviews. Does not authorize actions. Facts are dated, never current by default.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "minLength": 1, "maxLength": 300},
+                        "limit": {"type": "integer", "minimum": 1, "maximum": 5},
+                    },
+                    "required": ["query"],
+                    "additionalProperties": False,
+                },
+            },
+            {
+                "name": "get_policy_clause",
+                "description": "Retrieve a complete official article by clause_id (e.g. sales:5, weather:1-2), including every paragraph, exceptions, source locator/hash and review flags.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "clause_id": {"type": "string", "minLength": 1, "maxLength": 80}
+                    },
+                    "required": ["clause_id"],
+                    "additionalProperties": False,
+                },
+            },
+            {
                 "name": "verify_identity",
-                "description": "Match customer supplied name and full phone. No partial results disclosed.",
+                "description": "Identity verification is unavailable until a trusted login-to-member binding is established.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -71,35 +128,27 @@ class CSTools:
         )
 
     async def identity(self, args):
-        name = args.get("name", "")
-        phone = re.sub(r"\D", "", args.get("phone", ""))
-        utterances = " ".join(
-            x["text"] for x in self.s["history"] if x["role"] == "user"
+        # Sales regulation art. 12(3): knowledge of name/telephone is not authentication.
+        self.s.update(
+            auth_status="UNVERIFIED",
+            member_id=None,
+            target_verified=False,
+            evidence={},
+            pending=None,
+            confirmed_digest=None,
         )
-        if (
-            not name
-            or name not in utterances
-            or len(phone) < 10
-            or phone not in re.sub(r"\D", "", utterances)
-        ):
-            raise ActionError("CUSTOMER_IDENTITY_INPUT_REQUIRED")
-        rows = await self.fetch("API-13", {"name": name})
-        matches = [
-            r
-            for r in rows
-            if r["name"] == name and re.sub(r"\D", "", r["phone"]) == phone
-        ]
-        if len(matches) != 1:
-            raise ActionError("IDENTITY_NOT_VERIFIED")
-        if self.s.get("member_id") != matches[0]["member_id"]:
-            self.s.update(
-                target_verified=False, evidence={}, pending=None, confirmed_digest=None
-            )
-        self.s["member_id"] = matches[0]["member_id"]
-        return {"verified": True, "member_id": self.s["member_id"]}
+        return {
+            "verified": False,
+            "auth_status": "UNVERIFIED",
+            "reason": "공식 로그인 계정과 조합원 연결 근거가 필요합니다.",
+        }
 
     async def own_order(self, order):
-        if not self.s["member_id"] or order != self.s["target"]:
+        if (
+            self.s.get("auth_status") != "VERIFIED"
+            or not self.s.get("member_id")
+            or order != self.s["target"]
+        ):
             raise ActionError("CONFIRMED_TARGET_REQUIRED")
         raw = await self.fetch("API-07", {"order_no": order})
         if raw["member_id"] != self.s["member_id"]:
@@ -114,7 +163,7 @@ class CSTools:
             raw = await self.fetch(oid, args)
             self.s["evidence"][oid] = raw
             return raw
-        if not self.s["member_id"]:
+        if self.s.get("auth_status") != "VERIFIED" or not self.s.get("member_id"):
             raise ActionError("IDENTITY_REQUIRED")
         if oid == "API-07":
             raw = await self.own_order(args["order_no"])
@@ -188,8 +237,18 @@ class CSTools:
         return clean(raw)
 
     def prepare(self, oid, args):
-        if not self.s["member_id"] or not self.s["target_verified"]:
+        if (
+            self.s.get("auth_status") != "VERIFIED"
+            or not self.s.get("member_id")
+            or not self.s.get("target_verified")
+        ):
             raise ActionError("IDENTITY_TARGET_REQUIRED")
+        if oid == "API-35":
+            # No verified minimization, routing record, or authenticated approval integration exists.
+            raise ActionError("ESCALATION_INTEGRATION_NOT_VERIFIED")
+        if oid == "API-24":
+            # Pickup scan and return/reship state have no trusted, bound verifier.
+            raise ActionError("DELIVERY_STATUS_INTEGRATION_UNVERIFIED")
         request = (
             INPUTS[oid]
             .model_validate_json(json.dumps(args))
@@ -225,6 +284,55 @@ class CSTools:
         }
 
     async def execute(self, name, args):
+        if name == "assess_escalation":
+            try:
+                if not isinstance(args, dict) or set(args) - {
+                    "category",
+                    "policy_conclusive",
+                    "amount",
+                    "special_exception",
+                }:
+                    raise ValueError("Invalid arguments")
+                if (
+                    "policy_conclusive" in args
+                    and type(args["policy_conclusive"]) is not bool
+                ):
+                    raise ValueError("Invalid policy flag")
+                if (
+                    "special_exception" in args
+                    and args["special_exception"] is not None
+                    and type(args["special_exception"]) is not bool
+                ):
+                    raise ValueError("Invalid exception flag")
+                if isinstance(args.get("amount"), bool):
+                    raise ValueError("Invalid amount")
+                return asdict(assess(**args))
+            except (TypeError, ValueError) as exc:
+                raise ActionError("INVALID_ESCALATION_ASSESSMENT") from exc
+        if name in ("search_policy", "get_policy_clause"):
+            if not isinstance(args, dict):
+                raise ActionError("INVALID_POLICY_QUERY")
+            try:
+                if name == "search_policy":
+                    if set(args) - {"query", "limit"}:
+                        raise ValueError("Unexpected policy argument")
+                    return {
+                        "references": self.gate.knowledge.official.search(
+                            args["query"], args.get("limit", 3), self.s["tc_id"]
+                        )
+                    }
+                if (
+                    set(args) != {"clause_id"}
+                    or not isinstance(args["clause_id"], str)
+                    or not 1 <= len(args["clause_id"]) <= 80
+                ):
+                    raise ValueError("Invalid clause ID")
+                record = self.gate.knowledge.official.get(args["clause_id"])
+                if record is None:
+                    raise ActionError("POLICY_CLAUSE_NOT_FOUND")
+                return {"reference": record}
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ActionError("INVALID_POLICY_QUERY") from exc
         if name == "verify_identity":
             return await self.identity(args)
         oid = name.replace("_", "-")

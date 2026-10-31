@@ -11,9 +11,35 @@ class Sessions:
                 "CREATE TABLE IF NOT EXISTS sessions(k TEXT,tc TEXT,data TEXT,PRIMARY KEY(k,tc))"
             )
             db.execute("CREATE TABLE IF NOT EXISTS active(k TEXT PRIMARY KEY,tc TEXT)")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS privacy_events(k TEXT PRIMARY KEY,data TEXT)"
+            )
 
     def key(self, user):
         return hashlib.sha256(user.encode()).hexdigest()
+
+    def load_privacy(self, user):
+        with sqlite3.connect(self.path) as db:
+            row = db.execute(
+                "SELECT data FROM privacy_events WHERE k=?", (self.key(user),)
+            ).fetchone()
+        return (
+            json.loads(row[0])
+            if row
+            else {"counts": {}, "stopped_fields": {}, "events": []}
+        )
+
+    def save_privacy(self, user, safety):
+        # Only category counters/event types. No guessed values or credentials.
+        value = {
+            k: safety.get(k, {} if k != "events" else [])
+            for k in ("counts", "stopped_fields", "events")
+        }
+        with sqlite3.connect(self.path) as db:
+            db.execute(
+                "INSERT OR REPLACE INTO privacy_events VALUES(?,?)",
+                (self.key(user), json.dumps(value)),
+            )
 
     def load(self, user, tc=None):
         k = self.key(user)
@@ -32,6 +58,7 @@ class Sessions:
             else {
                 "tc_id": tc,
                 "member_id": None,
+                "auth_status": "UNVERIFIED",
                 "target": None,
                 "target_verified": False,
                 "evidence": {},

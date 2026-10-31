@@ -1,5 +1,7 @@
 # AI_TOP_100 — 두 마을 LangGraph Agent
 
+신규 공식 정책 수집·CS Agent 조회 연결은 [knowledge/official/README.md](knowledge/official/README.md)를 참고하세요. 원본·해시·조항·TC 연결·미해결 검토를 보존했으며 기존 카카오톡/Railway 운영 설정은 변경하지 않았습니다.
+
 기존 `POST /webhook`와 Echo를 보존하며 `AGENT_ENABLED=true`로 Agent를 선택합니다. 기본 OFF입니다. 기존 `Procfile`의 `main:app` 그대로 실행합니다.
 
 ## 로컬 실행

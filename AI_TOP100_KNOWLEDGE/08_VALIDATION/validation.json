@@ -1,0 +1,17 @@
+{
+  "generated_at_utc": "2026-10-31T04:14:23.074253+00:00",
+  "original_hash_failures": [],
+  "record_count": 209,
+  "policy_count": 183,
+  "duplicate_record_ids": 0,
+  "tc_count": 15,
+  "api_count": 41,
+  "model_count": 50,
+  "broken_schema_refs": [],
+  "interview_people_count": 8,
+  "interview_reported_count": 6,
+  "original_containers": 13,
+  "search_records": 273,
+  "source_copy_count": 153,
+  "issues": []
+}

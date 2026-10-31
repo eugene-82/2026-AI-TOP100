@@ -1,0 +1,54 @@
+[
+  {
+    "iterations": 1,
+    "runs": 50,
+    "mean_ms": 3.481538000050932,
+    "p50_ms": 3.3808000152930617,
+    "p95_ms": 3.8478000788018107,
+    "success_rate": 1.0,
+    "llm_calls": 1,
+    "tool_calls": 1,
+    "tokens": 0,
+    "cost_usd": 0,
+    "termination": "iteration budget; partial grounded response"
+  },
+  {
+    "iterations": 2,
+    "runs": 50,
+    "mean_ms": 4.555896003730595,
+    "p50_ms": 4.6721999533474445,
+    "p95_ms": 5.330599960871041,
+    "success_rate": 1.0,
+    "llm_calls": 2,
+    "tool_calls": 2,
+    "tokens": 0,
+    "cost_usd": 0,
+    "termination": "iteration budget; partial grounded response"
+  },
+  {
+    "iterations": 3,
+    "runs": 50,
+    "mean_ms": 5.0545119983144104,
+    "p50_ms": 5.026099970564246,
+    "p95_ms": 5.853399983607233,
+    "success_rate": 1.0,
+    "llm_calls": 3,
+    "tool_calls": 3,
+    "tokens": 0,
+    "cost_usd": 0,
+    "termination": "iteration budget; partial grounded response"
+  },
+  {
+    "iterations": 5,
+    "runs": 50,
+    "mean_ms": 7.686039994005114,
+    "p50_ms": 7.745400012936443,
+    "p95_ms": 8.777800016105175,
+    "success_rate": 1.0,
+    "llm_calls": 5,
+    "tool_calls": 5,
+    "tokens": 0,
+    "cost_usd": 0,
+    "termination": "iteration budget; partial grounded response"
+  }
+]

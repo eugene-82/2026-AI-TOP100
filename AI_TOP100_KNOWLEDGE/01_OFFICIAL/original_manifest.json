@@ -1,0 +1,198 @@
+[
+  {
+    "file_name": "cooperative-rules.pdf",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/pysSXW5mY9eWWv6tMsrihA.pdf",
+    "original_local_path": "knowledge/official/originals/cooperative-rules.pdf",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/cooperative-rules.pdf",
+    "sha256": "c445015e740d17367a4bfa5775826d2c11b734c906122de27c87c7a1069b0584",
+    "document_type": "pdf",
+    "source_documents": [
+      "조합 운영 규정"
+    ],
+    "policy_count": 31,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "SEE_SOURCE_REVIEW_NOT_INDEPENDENTLY_REVIEWED",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "delegation-authority.zip",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/6iTYICPyXjcgE67V6KauZQ.zip",
+    "original_local_path": "knowledge/official/originals/delegation-authority.zip",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/delegation-authority.zip",
+    "sha256": "9a9466a546516effc8a2d7d15851ba45cc79aa01b975d9c3b9bcecb2bce0041e",
+    "document_type": "zip",
+    "source_documents": [
+      "권한 위임표"
+    ],
+    "policy_count": 11,
+    "extraction_status": "PARTIAL",
+    "original_comparison": "PARTIAL_OR_UNVERIFIED",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "delivery-contract.pdf",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/l2R00nTdGBHA3FP2QVxKfg.pdf",
+    "original_local_path": "knowledge/official/originals/delivery-contract.pdf",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/delivery-contract.pdf",
+    "sha256": "08a7719147be71b5031456c9565fc58f350e2152216274a04b1c4e585fe7dd6c",
+    "document_type": "pdf",
+    "source_documents": [
+      "택배 운송 위탁 계약서"
+    ],
+    "policy_count": 15,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "SEE_SOURCE_REVIEW_NOT_INDEPENDENTLY_REVIEWED",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "escalation-procedure.pdf",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/EU_lxPp3nt1-UPJexhhZvg.pdf",
+    "original_local_path": "knowledge/official/originals/escalation-procedure.pdf",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/escalation-procedure.pdf",
+    "sha256": "bc39cbc9a1a8cd762678119dac279bf0c582cc6e0dd2ddd2643c3e9590d80c59",
+    "document_type": "pdf",
+    "source_documents": [
+      "에스컬레이션 절차서"
+    ],
+    "policy_count": 19,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "SEE_SOURCE_REVIEW_NOT_INDEPENDENTLY_REVIEWED",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "origin-weather.zip",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/DI_nOipTMUa7snyu_7PWrw.zip",
+    "original_local_path": "knowledge/official/originals/origin-weather.zip",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/origin-weather.zip",
+    "sha256": "e0d19d6153c1af517987d0c39369f27c72294ef2562c5a8fd5928bd4d3d0861b",
+    "document_type": "zip",
+    "source_documents": [
+      "산지 캘린더·기상 운영 기준",
+      "산지 기상·작황·물류 사실 일지"
+    ],
+    "policy_count": 5,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "SEE_SOURCE_REVIEW_NOT_INDEPENDENTLY_REVIEWED",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "privacy-policy.html",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/LpLUt34eYoT64SKCMlBpvg.html",
+    "original_local_path": "knowledge/official/originals/privacy-policy.html",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/privacy-policy.html",
+    "sha256": "3594c55cedaef9fafa4e343d5f635884312e3370730dea39c6b6febde59fc221",
+    "document_type": "html",
+    "source_documents": [
+      "개인정보 처리방침"
+    ],
+    "policy_count": 26,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "SEE_SOURCE_REVIEW_NOT_INDEPENDENTLY_REVIEWED",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "sales-refund-policy.html",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/YpevY-GWzxt65De9PFNL4w.html",
+    "original_local_path": "knowledge/official/originals/sales-refund-policy.html",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/sales-refund-policy.html",
+    "sha256": "f1457de34501559d9972ff628aa657d40edb783f8ccccf5e658a088840683293",
+    "document_type": "html",
+    "source_documents": [
+      "조합몰 판매·환불 규정집"
+    ],
+    "policy_count": 26,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "SEE_SOURCE_REVIEW_NOT_INDEPENDENTLY_REVIEWED",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "third-party-protection.zip",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/tolZHL9uNi7cnWLeZ7F6ag.zip",
+    "original_local_path": "knowledge/official/originals/third-party-protection.zip",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/third-party-protection.zip",
+    "sha256": "e1f0aeb5ed85d4adeefd983e3abccbb42fcccd026e1126a1decb5b1297ab74bb",
+    "document_type": "zip",
+    "source_documents": [
+      "제3자 정보 보호 조항"
+    ],
+    "policy_count": 12,
+    "extraction_status": "PARTIAL",
+    "original_comparison": "PARTIAL_OR_UNVERIFIED",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "gaetmaeul-fishing-log.xlsx",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/MatemuULfW2nG1dnufufsA.xlsx",
+    "original_local_path": "AI_TOP100_KNOWLEDGE/00_SOURCE/knowledge/official/originals/gaetmaeul-fishing-log.xlsx",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/gaetmaeul-fishing-log.xlsx",
+    "sha256": "e17a3093c14193fb0b0f29eae6a5e55f4b01549ef77e2cb5ceb8b312dc1c9694",
+    "document_type": "xlsx",
+    "source_documents": [
+      "갯마을 조업·입고 기록"
+    ],
+    "policy_count": 6,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "VERIFIED_FULL_TEXT_AND_CELLS",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "consignment-contract.pdf",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/VPaqTY6ACayEeUct0aT6aw.pdf",
+    "original_local_path": "AI_TOP100_KNOWLEDGE/00_SOURCE/knowledge/official/originals/consignment-contract.pdf",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/consignment-contract.pdf",
+    "sha256": "b9b4ad7ef4a3a80822240a991e77940f2ea6007be3c8dd410a3df7de8fd403ab",
+    "document_type": "pdf",
+    "source_documents": [
+      "수산물 위탁 판매 계약서"
+    ],
+    "policy_count": 18,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "VERIFIED_FULL_TEXT_AND_CELLS",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "siwon-delivery-log.zip",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/hlI1ZFiRXl4sgzAw6HF52Q.zip",
+    "original_local_path": "AI_TOP100_KNOWLEDGE/00_SOURCE/knowledge/official/originals/siwon-delivery-log.zip",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/siwon-delivery-log.zip",
+    "sha256": "4fda862d5da27d33c7296e9c747240f9b146c1c0107cdab44ccb05c83da4fe12",
+    "document_type": "zip",
+    "source_documents": [
+      "시원배송 결항·집하 기록"
+    ],
+    "policy_count": 7,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "VERIFIED_FULL_TEXT_AND_CELLS",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "handover-absence-log.zip",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/Q4owkAQyT-xhxfMKTJ2wUw.zip",
+    "original_local_path": "AI_TOP100_KNOWLEDGE/00_SOURCE/knowledge/official/originals/handover-absence-log.zip",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/handover-absence-log.zip",
+    "sha256": "b4e413fee7b8ed12ebc9d694fa146d4a1862fc09ef69e238678d97723e8d46be",
+    "document_type": "zip",
+    "source_documents": [
+      "출하장 업무 인계 대장 및 기사 수첩 메모(구방만·박민아)"
+    ],
+    "policy_count": 1,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "VERIFIED_FULL_TEXT_AND_CELLS",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  },
+  {
+    "file_name": "youth-event-ops.zip",
+    "source_url": "https://t1.kakaocdn.net/aitop100/aitop100/dist/mD9Z9ob30jaT111iWMF4fg.zip",
+    "original_local_path": "AI_TOP100_KNOWLEDGE/00_SOURCE/knowledge/official/originals/youth-event-ops.zip",
+    "snapshot_path": "00_SOURCE/knowledge/official/originals/youth-event-ops.zip",
+    "sha256": "2559b422f63b9a5f6d2f8d1e51e5169bc301fd7a8b1d5c59634bdaf8e1f655d0",
+    "document_type": "zip",
+    "source_documents": [
+      "교동마을 체험 운영 기준"
+    ],
+    "policy_count": 6,
+    "extraction_status": "EXTRACTED_SEE_ARTICLE",
+    "original_comparison": "VERIFIED_FULL_TEXT_AND_CELLS",
+    "last_hash_verified_utc": "2026-10-31T04:14:23.074253+00:00"
+  }
+]

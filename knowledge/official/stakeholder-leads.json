@@ -1,0 +1,18 @@
+[
+  {
+    "name": "박수복",
+    "topic": "산지 상황",
+    "source": "user-provided clue, 2026-10-31",
+    "contact": null,
+    "interview_text": null,
+    "status": "unverified_contact"
+  },
+  {
+    "name": "홍이장",
+    "topic": "조업 상황",
+    "source": "user-provided clue, 2026-10-31; XLSX 개요!B5 lists management only",
+    "contact": null,
+    "interview_text": null,
+    "status": "unverified_contact"
+  }
+]

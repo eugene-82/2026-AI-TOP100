@@ -1,0 +1,72 @@
+{
+  "source_hash_validation": "PASS",
+  "source_links_checked": 273,
+  "index_integrity": "PASS",
+  "retrieval_tests": [
+    {
+      "query": "배송 계약 집하",
+      "expected_in_top_10": "delivery:3",
+      "passed": true,
+      "top_ids": [
+        "consignment:2",
+        "delivery:1",
+        "delivery:10",
+        "delivery:3",
+        "delivery:annex",
+        "privacy:6",
+        "siwon:rule-7",
+        "tc:L-03",
+        "tc:Y-16",
+        "delivery:2"
+      ]
+    },
+    {
+      "query": "L-03",
+      "expected_in_top_10": "tc:L-03",
+      "passed": true,
+      "top_ids": [
+        "tc:L-03"
+      ]
+    },
+    {
+      "query": "선약속 금지",
+      "expected_in_top_10": "delegation:7",
+      "passed": true,
+      "top_ids": [
+        "delegation:7",
+        "delegation:2",
+        "delegation:5",
+        "escalation:6",
+        "escalation:17",
+        "escalation:19",
+        "escalation:9",
+        "privacy:7",
+        "coop:23",
+        "delegation:8"
+      ]
+    },
+    {
+      "query": "개인정보 본인 인증",
+      "expected_in_top_10": "sales:12",
+      "passed": true,
+      "top_ids": [
+        "coop:14",
+        "privacy:20",
+        "privacy:9",
+        "third:12",
+        "privacy:11",
+        "privacy:4",
+        "tc:L-23",
+        "sales:12",
+        "third:1",
+        "third:10"
+      ]
+    }
+  ],
+  "secret_pattern_scan": {
+    "files": 131,
+    "result": "PASS",
+    "limitation": "text-pattern scan only; binary/image contents not inspected for secrets"
+  },
+  "failures": []
+}

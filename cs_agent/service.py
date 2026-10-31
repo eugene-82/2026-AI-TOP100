@@ -10,6 +10,7 @@ from village_demo.llm import configured_llm
 from .agent import CSAgent
 from .client import PUBLIC_TCS, ActionClient, ActionError, CallLimiter
 from .policy import KnowledgeStore, PolicyGate
+from .privacy import inspect_message, public_policy_response
 from .state import Sessions, simple_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,45 @@ async def _reply(text, data):
         try:
             tc = explicit_tc(text)
             state = sessions.load(user, tc)
+            if state:
+                # No trusted account binding exists; claims in inbound data are ignored.
+                state.update(
+                    auth_status="UNVERIFIED",
+                    member_id=None,
+                    target_verified=False,
+                    pending=None,
+                    confirmed_digest=None,
+                    evidence={},
+                )
+            safety = sessions.load_privacy(user)
+            blocked = inspect_message(text, safety)
+            if blocked:
+                sessions.save_privacy(user, safety)
+                # Never store credential/account values or private guesses in history.
+                if state and state["bubble_count"] < 10:
+                    state["bubble_count"] += 1
+                    state["history"] = (
+                        state["history"]
+                        + [
+                            {
+                                "role": "user",
+                                "text": "[개인정보 보호 요청: 원문 저장 안 함]",
+                            },
+                            {"role": "assistant", "text": blocked},
+                        ]
+                    )[-16:]
+                    sessions.save(user, state)
+                    return simple_text(blocked)
+                return "" if state else simple_text(blocked)
+            knowledge = KnowledgeStore(ROOT / "knowledge/interviews.json")
+            public_reply = public_policy_response(text, knowledge.official)
+            if public_reply:
+                if state:
+                    if state["bubble_count"] >= 10:
+                        return ""
+                    state["bubble_count"] += 1
+                    sessions.save(user, state)
+                return simple_text(public_reply)
             if not state:
                 return "상담 TC ID를 먼저 알려주세요. 연습에서는 공개 TC 15개만 사용할 수 있습니다."
             if state["bubble_count"] >= 10:
@@ -65,7 +105,7 @@ async def _reply(text, data):
             token = os.getenv("AITOP100_ACTION_TOKEN", "")
             if not token:
                 raise ActionError("ACTION_TOKEN_MISSING")
-            gate = PolicyGate(KnowledgeStore(ROOT / "knowledge/interviews.json"))
+            gate = PolicyGate(knowledge)
             budget = Budget(
                 seconds=float(os.getenv("REQUEST_DEADLINE_SECONDS", "15")),
                 cost_usd=float(os.getenv("REQUEST_COST_USD", ".02")),
@@ -81,6 +121,8 @@ async def _reply(text, data):
             )
             pending = state.get("pending")
             if pending and text.strip() == "확인 " + pending["digest"][:8]:
+                if pending["operation"] == "API-24":
+                    raise ActionError("DELIVERY_STATUS_INTEGRATION_UNVERIFIED")
                 state["confirmed_digest"] = pending["digest"]
                 permit = gate.issue(state, pending["operation"], pending["request"])
                 result = await client.call(

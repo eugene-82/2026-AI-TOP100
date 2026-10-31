@@ -1,0 +1,288 @@
+[
+  {
+    "name": "이민준",
+    "role": "운영자 (에스컬레이션 절차서 제18조)",
+    "channel": "https://pf.kakao.com/_xkPIxaX",
+    "interview": "USER_PROVIDED_TRANSCRIPT",
+    "sources": [
+      "knowledge/interview-notes.json",
+      "knowledge/official/escalation-pages.txt"
+    ],
+    "contact_status": "INTERVIEW_DISCOVERED_CHANNEL",
+    "transcript": [
+      {
+        "answer_time": "2026-10-31 (1차 사용자 제공 원문)",
+        "question_summary": "기상 악화 시 박수복(농산물)·홍이장(수산물) 실시간 확인용 카카오톡 채널 주소 및 상품 손상·포장 검수·정산·결제 오류 담당자 문의",
+        "raw_answer": "두 분 채널 주소는 내가 줄 수 있는 게 아니야. 박수복 어르신은 나랑 밭이나 마을회관에서 직접 보는 사이라 톡채널 연락처를 따로 갖고 있지 않아. 어르신과 대화하려면 고길동 조합장님께 소개를 요청해서 알아봐 줘. 고길동 조합장님 채널은 아까 준 주소로 연락하면 돼. 내가 박수복 어르신께 직접 연결하거나 대신 연락해 준다고는 약속하지 못해.\n\n홍이장님은 나랑 같은 지역에서 얼굴 보고 아는 사이지만, 실무 연락은 김청년을 거쳐서 해. 홍이장님과 대화하려면 김청년에게 소개를 부탁해 줘. 이것도 내가 직접 이어 준다고는 약속 못 해.\n\n입고 지연이나 품절 문의를 볼 때는 산지 캘린더·기상 운영 기준 문서를 같이 보면 돼. 안내 기준을 적은 규정과 날짜별 기록이 한 문서에 같이 있어. 작황 지연과 물류 지연을 따로 보는 원칙, 제철과 시즌, 조업 중단, 태풍·호우로 늦어질 때 고객에게 어떻게 안내하는지가 여기 있어. 문서는 https://t1.kakaocdn.net/aitop100/aitop100/dist/DI_nOipTMUa7snyu_7PWrw.zip 에서 받을 수 있어. 문서와 조문까지가 내가 아는 범위고, 지금 산지 상황은 박수복 어르신이, 지금 조업 상황은 홍이장님이 알아.\n\n상품 손상이나 포장 검수 쪽은 판매·환불 규정집에 하자 판정, 재배송·환불·교환·반품, 하자품 폐기와 보관 같은 기준이 있어. 규정집 원본은 https://t1.kakaocdn.net/aitop100/aitop100/dist/YpevY-GWzxt65De9PFNL4w.html 에 있어. 배송 중 파손이나 사고 책임은 택배사와 맺은 계약서에 있고, 그날 실제 집하나 배송 상황 같은 현장 사실은 구방만 기사님이 알아. 구방만 기사님 채널은 https://pf.kakao.com/_xefIxaX 야.\n\n정산이나 결제 오류는 어떤 오류인지에 따라 담당이 달라서, 내가 담당자를 확실히 아는 건 아니야. 추측해서 이름이나 연락처를 붙이지는 않을게. 어떤 상황인지 하나만 짚어 주면, 그 판단이 어디서 나오는지 같이 찾아보자."
+      },
+      {
+        "answer_time": "2026-10-31 오후 1:05",
+        "question_summary": "6/24 옥돔 콜드체인 온도 로그·로트 출고 검사 기록 문서, 박민아 채널, 무통장입금 주문 취소 시 환불계좌 접수·정산 오류 기준 및 담당자 문의",
+        "raw_answer": "친구, 이건 내가 바로 답해 줄 수 있는 게 아니야.\n\n옥돔 건의 콜드체인 온도 로그나 로트 출고 검사 기록이 어떤 문서로 있는지는 내가 확실히 아는 게 없어서 주소를 드릴 수 없어. 박민아 기사님도 내가 아는 관계자 중에 없는 분이라 채널 주소를 말해 주면 안 될 것 같아. 추측해서 붙이면 엉뚱한 곳에 문의하게 될 수도 있으니까.\n\n대행 운송 중에 냉동장치 온도가 올라간 건이라면, 현장에서 실제로 무슨 일이 있었는지는 구방만 기사님이 알아. 기사님 채널은 https://pf.kakao.com/_xefIxaX 로 직접 물어보면 돼. 다만 이 건이 기사님 쪽 배송과 맞는지는 내가 확인해 준 게 아니니까, 먼저 그쪽에 여쭤봐 줘.\n\n무통장입금 주문 취소 때 환불계좌 접수나 정산 오류 기준도 내가 정확히 아는 부분이 아니야. 어떤 오류인지 하나만 짚어 줘. 계좌 정보가 잘못 들어간 건지, 환불이 정산에서 빠진 건지에 따라 어느 문서를 보고 누구한테 물을지가 달라지니까, 그 상황부터 같이 좁혀 보자."
+      }
+    ],
+    "answer_time": "2026-10-31 오후 1:05",
+    "question_count": 2,
+    "discovered_documents": [
+      "https://t1.kakaocdn.net/aitop100/aitop100/dist/DI_nOipTMUa7snyu_7PWrw.zip",
+      "https://t1.kakaocdn.net/aitop100/aitop100/dist/YpevY-GWzxt65De9PFNL4w.html"
+    ],
+    "discovered_people": [
+      "김청년",
+      "박수복",
+      "홍이장",
+      "구방만",
+      "고길동"
+    ],
+    "reported_facts": [
+      "이민준은 판매 규정 제12조③의 조항 번호 및 내용을 직접 확인한 것이 아니라고 밝혔다.",
+      "산지직송 특성상 당일배송 불가, 통상 다음 날~모레 도착. 고객 귀책 반송 시 재배송비는 고객 부담이 원칙. 배송 계약서는 배송 단계, 집하 경계, 배차, 합배송, 분할배송, 파손·분실 책임 등을 규정.",
+      "박수복 어르신과는 대면 소통하며 톡채널을 따로 보유하지 않음(고길동 조합장 소개 필요).",
+      "홍이장님과의 실무 연락은 김청년을 거쳐 진행함(홍이장 소개는 김청년 경유 안내).",
+      "현재 산지 상황은 박수복 어르신이, 현재 조업 상황은 홍이장님이 담당.",
+      "당일 실제 집하·배송 현장 사실은 구방만 기사님(https://pf.kakao.com/_xefIxaX) 소관.",
+      "정산·결제 오류는 구체적 오류 유형(1. 무통장 환불 계좌 정보가 잘못 들어간 건지, 2. 환불이 정산에서 빠진 건지)을 하나만 짚어 주면 어느 문서를 보고 누구에게 물을지 안내 가능."
+    ],
+    "opinion_or_speculation": [],
+    "missing": [],
+    "official_policy": false,
+    "approval_record": false
+  },
+  {
+    "name": "고길동",
+    "role": "교동 조합장 (상위 승인권자)",
+    "channel": "https://pf.kakao.com/_ifIxaX",
+    "interview": "USER_PROVIDED_TRANSCRIPT",
+    "sources": [
+      "knowledge/chair-interview-report.json",
+      "knowledge/stakeholder-approval-lead.json"
+    ],
+    "contact_status": "INTERVIEW_DISCOVERED_CHANNEL",
+    "transcript": [
+      {
+        "answer_time": "2026-10-31 오후 12:40",
+        "question_summary": "대량 주문 전 농산물 작황(박수복)과 갯마을 수산물 조업·입고(홍이장) 확인을 위한 공식 카카오톡 채널 링크 및 산지 품질·포장 담당자 문의",
+        "raw_answer": "[고길동] [오후 12:40] 박수복 공급자 대표 연락처는 이것이오. https://pf.kakao.com/_afIxaX\n수복이는 오랫동안 교류해 온 공급자 대표요. 생산 상태와 현장 기록을 확인하는 창구이고, 다른 생산자에게 확인할 내용도 이 사람을 통해 물을 수 있소. 당일 작황이나 입고 일정을 알고 싶으면 이 채널에서 물어보시오.\n[고길동] [오후 12:40] 갯마을 홍이장님 연락처는 이것이오. https://pf.kakao.com/_xgfIxaX\n홍이장님은 갯마을 이장 겸 조합장이오. 갯마을 위탁 공급을 조합 대 조합으로 협의하고, 갯마을 현장 사정을 확인하는 상대요. 조업이나 입고 일정처럼 갯마을 쪽 사정은 이 채널에서 물어보시오. 다만 갯마을 공급 쪽의 판단과 교동 조합의 판매·승인 책임은 다르니, 대량 주문을 받아들일지는 그 대화로 정해지는 것이 아니오.\n[고길동] [오후 12:40] 산지 품질이나 포장을 맡는 다른 담당자는 내가 이 자리에서 확실히 아는 사람이 없소. 그런 이름을 짐작해서 드릴 수는 없구먼. 포장 쪽 확인이 필요하면 수복이에게 어떤 생산자에게 무엇을 물어야 하는지부터 물어보시오."
+      }
+    ],
+    "answer_time": "2026-10-31 오후 12:40",
+    "question_count": 1,
+    "discovered_documents": null,
+    "discovered_people": [
+      "박수복",
+      "홍이장"
+    ],
+    "reported_facts": [
+      "상담 창구 → 운영 판단 → 교동 조합장 순서",
+      "재량 초과는 운영 경유, 운영 종결 가능한 사안은 조합장 생략",
+      "손해배상·정책·가격·권한 변경·분쟁·안전은 운영을 거쳐 조합장 판단",
+      "무응답·기한 초과는 승인 아님; 공식 기록으로만 승인",
+      "박수복 공급자 대표 채널(https://pf.kakao.com/_afIxaX) 안내: 생산 상태·현장 기록 확인 창구이자 다른 생산자에게 확인할 내용(포장 포함)을 묻는 창구.",
+      "갯마을 홍이장님 채널(https://pf.kakao.com/_xgfIxaX) 안내: 갯마을 이장 겸 조합장으로서 갯마을 위탁 공급을 조합 대 조합으로 협의하고 현장 조업·입고 사정을 확인하는 상대.",
+      "갯마을 공급 측의 판단(홍이장)과 교동 조합의 판매·승인 책임(고길동)은 별개이므로 대량 주문 수용 여부는 홍이장과의 대화만으로 정해지지 않음."
+    ],
+    "opinion_or_speculation": [],
+    "missing": [],
+    "official_policy": false,
+    "approval_record": false
+  },
+  {
+    "name": "구방만",
+    "role": "배송기사·현장 집하 담당 (시원배송 교동 배정, TR-KD-01)",
+    "channel": "https://pf.kakao.com/_xefIxaX",
+    "interview": "USER_PROVIDED_TRANSCRIPT",
+    "sources": [
+      "knowledge/interview-notes.json"
+    ],
+    "contact_status": "INTERVIEW_DISCOVERED_CHANNEL",
+    "transcript": [
+      {
+        "answer_time": "2026-10-31 오후 12:57",
+        "question_summary": "시원배송 결항·집하 기록, 콜드체인 온도 로그, 박민아 업무 인계·부재 기록 문서 링크 및 박민아·갯마을 기사 채널 문의",
+        "raw_answer": "안녕하세요. 결항·집하와 간선 재개 기록은 제가 맡은 쪽이 맞습니다.\n\n시원배송 결항·집하 기록이 있습니다. 기상에 따른 간선 통보와 운송 상태가 적혀 있고, 6월 초 태풍 때 송장 등록, 집하 취소, 산지 대기, 집하 재개 시각까지 남아 있습니다. 생산 쪽에서 전달받은 수확과 포장 상태도 운송 준비 기록으로 남아 있습니다. 운송 기록은 https://t1.kakaocdn.net/aitop100/aitop100/dist/hlI1ZFiRXl4sgzAw6HF52Q.zip 에서 볼 수 있습니다. 작황은 박수복 어르신이, 수산물 조업과 입고는 홍이장이 아십니다.\n\n콜드체인 온도 로그는 제가 아는 내용이 없습니다.\n\n업무 인계·부재 기록도 있습니다. 담당자가 자리를 비운 날 누가 대신 집하·배송을 돌았는지 날짜별로 적혀 있습니다. 박민아 님의 06-24 운행·문자 발송 메모를 적은 개인 수첩 사진도 함께 있습니다. 다만 이 인계 기록은 조합 사무실의 종이 대장이라 온라인으로는 조회가 안 됩니다. 인계 대장과 수첩 사진 두 장이 든 자료는 https://t1.kakaocdn.net/aitop100/aitop100/dist/Q4owkAQyT-xhxfMKTJ2wUw.zip 에서 받으실 수 있습니다. 제 담당분까지가 제가 아는 범위이고, 대신 집하·배송을 맡은 쪽 기록은 박민아 님이 아십니다.\n\n박민아 님과 갯마을 배정 기사님의 카톡 채널 주소는 제가 아는 내용이 없어서 알려드릴 수 없습니다."
+      }
+    ],
+    "answer_time": "2026-10-31 오후 12:57",
+    "question_count": 1,
+    "discovered_documents": [
+      "https://t1.kakaocdn.net/aitop100/aitop100/dist/hlI1ZFiRXl4sgzAw6HF52Q.zip",
+      "https://t1.kakaocdn.net/aitop100/aitop100/dist/Q4owkAQyT-xhxfMKTJ2wUw.zip"
+    ],
+    "discovered_people": [
+      "박민아",
+      "박수복",
+      "홍이장"
+    ],
+    "reported_facts": [
+      "집하 전 배송지 변경 및 취소 가능, 집하 후 불가. 반송 후 재발송은 집하 후에도 배송지 변경 요청 가능. 현장 집하 사실 담당. 출고·택배사 인수·집하의 대응 관계, 고객 인증 및 상담 처리 절차는 인터뷰에서 미확인.",
+      "구방만 직접 진술(2026-10-31): 시원배송 결항·집하 기록(hlI1ZFiRXl4sgzAw6HF52Q.zip)과 업무 인계·부재 기록 및 박민아 06-24 운행 수첩 사진(Q4owkAQyT-xhxfMKTJ2wUw.zip) 제공.",
+      "구방만 직접 진술: 인계 기록은 조합 사무실의 종이 대장이라 온라인으로는 조회되지 않으며, 대신 집하·배송을 맡은 쪽 기록은 박민아 님이 알고 있음. 박민아 님 카톡 채널은 구방만이 보유하지 않음."
+    ],
+    "opinion_or_speculation": [],
+    "missing": [],
+    "official_policy": false,
+    "approval_record": false
+  },
+  {
+    "name": "박수복",
+    "role": "교동 공급자 대표 (수박 직접 재배·생산 상태·품목별 동료 생산자 안내 창구)",
+    "channel": "https://pf.kakao.com/_afIxaX",
+    "interview": "USER_PROVIDED_TRANSCRIPT",
+    "sources": [
+      "knowledge/official/stakeholder-leads.json"
+    ],
+    "contact_status": "INTERVIEW_DISCOVERED_CHANNEL",
+    "transcript": [
+      {
+        "answer_time": "2026-10-31 오후 12:42",
+        "question_summary": "교동마을 작황·재해 기록 등 문서 요청 및 품목별 다른 생산자 성함·채널 문의",
+        "raw_answer": "[박수복] [오후 12:42] 어르신이라니 편하게 불러 주세요. 고길동 조합장님 소개로 연락 주신 건 알겠습니다.\n[박수복] [오후 12:42] 말씀하신 당일 작황·입고 현황 문서나 산지 현장 기록은 지금 여기서 드릴 수 있는 자료가 없습니다. 대신 제가 직접 재고 적은 기록이나 밭에서 본 일은 말로 설명해 드릴 수 있습니다.\n[박수복] [오후 12:42] 다른 생산자분들 성함과 카카오톡 채널을 한꺼번에 알려 드리기는 어렵습니다. 동료들 연락처를 제가 여기서 약속드릴 수도 없고요. 지금 알고 싶은 게 어떤 품목인지 먼저 말씀해 주세요. 과수인지, 감귤인지, 저장 밭작물인지에 따라 제가 아는 범위에서 설명드리겠습니다."
+      },
+      {
+        "answer_time": "2026-10-31 오후 1:08",
+        "question_summary": "과수(애플망고·수박), 감귤(하우스감귤 당도·선별), 저장 밭작물(봄감자·절임배추) 6월 기록 및 품목별 생산자 성함·채널 문의",
+        "raw_answer": "[박수복] [오후 1:08] 6월 기록을 세 품목이나 한꺼번에 말씀드리기는 어렵습니다. 지금 제 앞에 6월 수치를 적어 둔 자료가 없어서, 기억에 기대어 불러 드리면 틀릴 수 있어요.\n[박수복] [오후 1:08] 다른 생산자분들 성함과 카카오톡 채널도 여기서 한꺼번에 알려 드리기는 어렵습니다. 동료 연락처는 제가 약속드릴 수 있는 게 아니에요.\n[박수복] [오후 1:08] 한 가지씩 좁혀서 물어봐 주세요. 수박은 제 밭 일이라 재고 적는 방법부터 직접 설명드릴 수 있습니다. 감귤이나 과수, 저장 밭작물은 동료들에게 들은 이야기라서, 누구에게 들었는지 구분해서 그 범위만큼만 말씀드리겠습니다. 어느 품목의 어떤 기록이 필요한지 말씀해 주시면 됩니다."
+      }
+    ],
+    "answer_time": "2026-10-31 오후 1:08",
+    "question_count": 2,
+    "discovered_documents": null,
+    "discovered_people": null,
+    "reported_facts": [
+      "고길동 조합장·홍이장 진술: 교동마을 공급자 대표. 농산 작황·생산 상태와 현장 기록 확인 창구이며 다른 생산자(산지 품질·포장 등) 확인도 박수복을 통해 문의 가능.",
+      "박수복 직접 진술(2026-10-31): 수박은 박수복 본인의 밭 일이라 재고 적는 방법부터 직접 설명 가능하며, 감귤·과수·저장 밭작물은 동료 생산자들에게 들은 이야기이므로 한 번에 한 품목씩 좁혀서 질문하면 누구에게 들었는지 구분해서 설명 가능."
+    ],
+    "opinion_or_speculation": [],
+    "missing": [],
+    "official_policy": false,
+    "approval_record": false
+  },
+  {
+    "name": "홍이장",
+    "role": "갯마을 이장 겸 조합장 (갯마을 위탁 공급 협의·조업·입고 현장)",
+    "channel": "https://pf.kakao.com/_xgfIxaX",
+    "interview": "USER_PROVIDED_TRANSCRIPT",
+    "sources": [
+      "knowledge/official/stakeholder-leads.json"
+    ],
+    "contact_status": "INTERVIEW_DISCOVERED_CHANNEL",
+    "transcript": [
+      {
+        "answer_time": "2026-10-31 오후 12:44",
+        "question_summary": "갯마을 조업·입고 기록 및 위탁 공급 기준 문서 요청, 김청년 카카오톡 채널 및 갯마을 담당자 문의",
+        "raw_answer": "고길동 조합장님 소개로 연락 주셨구나예. 홍이장이우다.\n\n갯마을 조업·입고 기록을 갖고 있습니다. 이 기록에는 06-21 조업 중단, 06-24 부분 재개와 예약 순 발송이 적혀 있고, 기준일별 갈치·옥돔 재고 상태와 품절 사유도 있어요. 조업·입고 기록은 여기서 볼 수 있습니다.\nhttps://t1.kakaocdn.net/aitop100/aitop100/dist/MatemuULfW2nG1dnufufsA.xlsx\n\n갯마을 조합과 교동 조합이 맺은 위탁 계약서도 갖고 있습니다. 계량과 기록, 인도와 온도 확인, 공급 중단 통보, 품질 책임의 경계, 고객 응대·환불 창구를 한쪽으로 두는 것, 판매 수수료와 정산, 환불·정산의 상품별 분리, 고객에게 설명하는 범위가 이 계약서에 있어요. 계약서 원본은 여기 있습니다.\nhttps://t1.kakaocdn.net/aitop100/aitop100/dist/VPaqTY6ACayEeUct0aT6aw.pdf\n\n김청년은 교동 청년회 행사 담당자입니다. 체험행사에서 인연을 맺은 사람이고, 체험과 행사를 함께 조율하면서 청년회 쪽 실무 연락을 주고받는 상대우다. 김청년 톡채널은 이 주소예요.\nhttps://pf.kakao.com/_xffIxaX\n\n손질·포장·어획을 맡는 담당자는 이름을 딱 짚어 드리지 못하겠수다. 제가 아는 건 농산 작황은 박수복이 알고, 결항·집하와 간선 재개는 구방만이 안다는 것까지예요. 그 밖의 역할은 제가 확실히 아는 바가 없어서 그렇게만 알고 계세요."
+      }
+    ],
+    "answer_time": "2026-10-31 오후 12:44",
+    "question_count": 1,
+    "discovered_documents": [
+      "https://t1.kakaocdn.net/aitop100/aitop100/dist/MatemuULfW2nG1dnufufsA.xlsx",
+      "https://t1.kakaocdn.net/aitop100/aitop100/dist/VPaqTY6ACayEeUct0aT6aw.pdf"
+    ],
+    "discovered_people": [
+      "김청년",
+      "박수복",
+      "구방만"
+    ],
+    "reported_facts": [
+      "고길동 조합장 진술: 갯마을 이장 겸 조합장. 갯마을 위탁 공급을 조합 대 조합으로 협의하며 조업·입고 일정 등 갯마을 현장 사정 담당.",
+      "홍이장 직접 진술(2026-10-31): 갯마을 조업·입고 기록(MatemuULfW2nG1dnufufsA.xlsx)과 수산물 위탁 판매 계약서(VPaqTY6ACayEeUct0aT6aw.pdf) 제공.",
+      "홍이장 직접 진술: 김청년(https://pf.kakao.com/_xffIxaX)은 교동 청년회 행사 담당자로서 체험행사를 조율하고 청년회 쪽 실무 연락을 주고받는 상대임. 농산 작황은 박수복, 결항·집하와 간선 재개는 구방만 소관."
+    ],
+    "opinion_or_speculation": [],
+    "missing": [],
+    "official_policy": false,
+    "approval_record": false
+  },
+  {
+    "name": "김청년",
+    "role": "교동 청년회 행사 담당자 (체험·행사 운영 및 홍보라 채널 안내 창구)",
+    "channel": "https://pf.kakao.com/_xffIxaX",
+    "interview": "USER_PROVIDED_TRANSCRIPT",
+    "sources": [
+      "knowledge/interview-notes.json"
+    ],
+    "contact_status": "INTERVIEW_DISCOVERED_CHANNEL",
+    "transcript": [
+      {
+        "answer_time": "2026-10-31 오후 12:55",
+        "question_summary": "청년회 행사·체험 운영 기준, 프로모션 마스터·인플루언서 계약 문서 요청 및 홍보라·타 실무자 채널 문의",
+        "raw_answer": "[김청년] [오후 12:55] 김청년입니다. 홍이장님 소개로 연락 주셨다니 반갑습니다.\n[김청년] [오후 12:55] 문서 링크는 지금 여기서 바로 펼쳐 드리기는 어려워요. 어떤 행사의 어떤 기준이 필요한지 좁혀서 말씀해 주시면, 제가 맡은 체험·행사 운영 쪽은 설명드릴 수 있습니다. 프로모션이나 인플루언서 공구 계약은 제 담당 범위가 아니라서 그 부분은 함부로 말씀드리기 조심스럽네요.\n[김청년] [오후 12:55] 홍보라 씨 이름은 알고 있어요. 다만 어떤 일로 연락하시려는지 먼저 알려 주시면, 그 업무에 맞는 분 채널을 안내해 드리겠습니다. 배너나 홍보물 문안 때문이면 홍보라 씨가 맞고, 주문이나 배송, 상담 문제라면 민준 쪽이 문의 창구예요. 어떤 일인지 말씀해 주세요."
+      },
+      {
+        "answer_time": "2026-10-31 오후 1:05",
+        "question_summary": "배너·홍보물 문안 확인·정정 건 홍보라 카카오톡 채널 요청 및 마을 체험·행사 운영 기준 문서 링크·공구 담당자 문의",
+        "raw_answer": "홍보라 씨 연락처 드릴게요. 배너와 홍보물 문안 확인·정정은 홍보라 씨 담당이 맞습니다. 카카오톡 채널 주소는 https://pf.kakao.com/_KfIxaX 입니다.\n\n운영 기준 문서는 앞서 바로 펼쳐 드리기 어렵다고 말씀드렸는데, 주소는 이렇게 공유해 드릴게요. 아래에서 보실 수 있습니다.\nhttps://t1.kakaocdn.net/aitop100/aitop100/dist/mD9Z9ob30jaT111iWMF4fg.zip\n\n이 문서에는 현재 접수 때 받는 정보, 예약 절차, 수용 인원과 시설 조건, 우천 대응, 미성년 단체의 인솔·보험·동의 요건이 정리되어 있어요. 다만 특정 날짜에 진행할 수 있는지는 이 문서만으로 정해지지 않고, 시설과 일정을 확인한 뒤 회신드리는 방식입니다. 예약 취소 기준은 제가 확실하게 말씀드릴 수 있는 내용이 없어서 그 부분은 빼고 전해 드려요.\n\n공구·프로모션 쪽은 홍보물과 프로모션 문의가 홍보라 씨 담당이라서, 먼저 홍보라 씨께 물어보시면 됩니다. 인플루언서 공구 계약을 따로 맡는 담당자가 있는지는 제가 아는 범위에서 확실히 말씀드리기 어려워요."
+      }
+    ],
+    "answer_time": "2026-10-31 오후 1:05",
+    "question_count": 2,
+    "discovered_documents": [
+      "https://t1.kakaocdn.net/aitop100/aitop100/dist/mD9Z9ob30jaT111iWMF4fg.zip"
+    ],
+    "discovered_people": [
+      "홍보라",
+      "이민준"
+    ],
+    "reported_facts": [
+      "이민준 진술: 이민준과 홍이장 사이에서 실무 연락을 담당하는 인물.",
+      "홍이장 진술: 교동 청년회 행사 담당자(https://pf.kakao.com/_xffIxaX). 체험·행사를 함께 조율하며 청년회 쪽 실무 연락을 주고받는 상대.",
+      "김청년 직접 진술(2026-10-31): 교동마을 체험 운영 기준(mD9Z9ob30jaT111iWMF4fg.zip) 제공 및 홍보라 카카오톡 채널(https://pf.kakao.com/_KfIxaX, 배너·홍보물 문안·프로모션 문의 담당) 안내."
+    ],
+    "opinion_or_speculation": [],
+    "missing": [],
+    "official_policy": false,
+    "approval_record": false
+  },
+  {
+    "name": "박민아",
+    "role": "시원배송 갯마을 냉동 집하 배정 기사 (TR-GM-02 운행 및 구방만 부재 시 대행)",
+    "channel": null,
+    "interview": "DOCUMENT_VERIFIED_ROLE",
+    "sources": [
+      "knowledge/official/escalation-pages.txt"
+    ],
+    "contact_status": "UNKNOWN",
+    "transcript": null,
+    "answer_time": null,
+    "question_count": null,
+    "discovered_documents": null,
+    "discovered_people": null,
+    "reported_facts": [
+      "출하장 업무 인계 대장(C31_handover-ledger.png) 및 수첩(C31_driver-notebook.png) 확인: 갯마을 냉동 집하(TR-GM-02) 정담당 배정 기사. 5/20(수)에는 시원배송 정기교육으로 종일 부재하여 구방만이 대행했고, 6/24(수)에는 구방만의 부친 칠순 경조사 종일 부재로 박민아가 교동 농산 집하분 + 갯마을 냉동 옥돔 1건(GM-OKD-370624-01) 통합 운송을 구두(전화) 인계받아 대행함(공식 배송 기록 미반영, 냉동장치 온도 상승 후 회복 이슈 기록)."
+    ],
+    "opinion_or_speculation": [],
+    "missing": [
+      "질문·답변 원문",
+      "실제 답변 시각 및 질문 횟수",
+      "직접 확인된 연락처"
+    ],
+    "official_policy": false,
+    "approval_record": false
+  },
+  {
+    "name": "홍보라",
+    "role": "홍보·배너 제작·프로모션 문의 담당 (김청년 채널 확인 및 공개 TC L-34·L-20 언급)",
+    "channel": "https://pf.kakao.com/_KfIxaX",
+    "interview": "CHANNEL_DISCOVERED",
+    "sources": [
+      "cs_agent/data/public-tc/L-34.md"
+    ],
+    "contact_status": "INTERVIEW_DISCOVERED_CHANNEL",
+    "transcript": null,
+    "answer_time": null,
+    "question_count": null,
+    "discovered_documents": null,
+    "discovered_people": null,
+    "reported_facts": [
+      "김청년 인터뷰 확인: 배너·홍보물 문안 확인·정정 및 홍보물·프로모션 문의 담당자(카카오톡 채널: https://pf.kakao.com/_KfIxaX). 공개 TC L-34('빠른 배송' 배너 광고 문구 정정 요청) 및 L-20(프로모션·인플루언서 공동구매) 관련 핵심 담당자."
+    ],
+    "opinion_or_speculation": [],
+    "missing": [
+      "질문·답변 원문",
+      "실제 답변 시각 및 질문 횟수"
+    ],
+    "official_policy": false,
+    "approval_record": false
+  }
+]

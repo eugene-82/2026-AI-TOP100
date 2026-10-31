@@ -1,0 +1,56 @@
+[
+  {
+    "id": "REVIEW-IDENTITY",
+    "status": "open",
+    "kind": "missing_trusted_auth_integration",
+    "clause_ids": [
+      "sales:12",
+      "privacy:4",
+      "privacy:9",
+      "privacy:12",
+      "coop:2",
+      "coop:8"
+    ],
+    "tc_ids": [
+      "L-05",
+      "L-23",
+      "Y-07-b"
+    ],
+    "other_source": "cs_agent/tools.py:CSTools.identity",
+    "issue": "원문 직접 대조: 이름·전화 일치는 계정·명의 인증이 아님. 채널의 로그인 세션 인증 표시는 별개이나 현재 웹훅과 조합 회원의 신뢰 연결이 없음. 기존 이름·전화 인증 제거 및 미인증 차단은 로컬 코드에 이미 반영되어 있음.",
+    "required": "실제 단계별 본인확인·로그인 계정-회원 연결 증거·주문 귀속 검증 인터페이스와 최종 담당자 확인. 고객 제시 식별정보의 대조를 인증 성공으로 승격하지 않음."
+  },
+  {
+    "id": "REVIEW-SWEETNESS",
+    "status": "open",
+    "kind": "cross_source_scope_or_conflict",
+    "clause_ids": [
+      "sales:4",
+      "sales:7",
+      "sales:19"
+    ],
+    "tc_ids": [
+      "R-05-a"
+    ],
+    "other_source": "cs_agent/data/public-tc/R-05-a.md",
+    "issue": "규정 제7조는 일반 출고 11브릭스·미달 재배송을 규정. TC는 상품 12브릭스 보장 및 재배송 또는 환불 표기를 설명함. 품목 특칙의 범위/선택권을 정본 없이 확정하지 않음.",
+    "required": "상품 카탈로그·상세페이지·측정 기록 원문 확인. 제19조 자체는 보존하되 자동 우선순위 판정하지 않음."
+  },
+  {
+    "id": "REVIEW-REFUND-ACCOUNT",
+    "status": "open",
+    "kind": "cross_document_scope_or_conflict",
+    "clause_ids": [
+      "sales:12",
+      "privacy:14",
+      "privacy:8"
+    ],
+    "tc_ids": [
+      "L-32",
+      "Y-07-b"
+    ],
+    "other_source": "privacy:14 vs sales:12⑤",
+    "issue": "판매 제12조⑤는 원결제 계좌 및 결제 기록 명의 일치 확인을 요구. 개인정보 제14조②는 명의 불일치 시 본인 명의 계좌를 다시 요청한다고 규정하여 원계좌 외 동일명의 계좌 허용 여부가 불명확함.",
+    "required": "다른 본인 명의 계좌도 허용되는지 정책 담당자의 원문 근거 확인. 명의만 같으면 지급 가능하다고 해석하지 않고 접수·지급 보류."
+  }
+]

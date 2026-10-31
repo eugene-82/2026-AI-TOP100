@@ -1,0 +1,6499 @@
+[
+  {
+    "id": "API-01",
+    "category": "products",
+    "method": "GET",
+    "path": "/api/products/{sku}",
+    "summary": "상품 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "sku",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "GAL-STD-1"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Products"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:6",
+      "coop:8",
+      "coop:annex",
+      "privacy:12"
+    ],
+    "related_tc": [
+      "L-47"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-02",
+    "category": "products?item=",
+    "method": "GET",
+    "path": "/api/products?item=",
+    "summary": "품목별 상품 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "item",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "GAL"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Products"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-03",
+    "category": "lots",
+    "method": "GET",
+    "path": "/api/lots/{lot_id}",
+    "summary": "로트 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "lot_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Lots"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:12",
+      "coop:8",
+      "privacy:12",
+      "privacy:4",
+      "sales:19",
+      "sales:20",
+      "sales:22",
+      "sales:25",
+      "sales:4",
+      "sales:5",
+      "sales:7",
+      "weather:2"
+    ],
+    "related_tc": [
+      "L-11",
+      "R-05-a"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-04",
+    "category": "lots",
+    "method": "GET",
+    "path": "/api/lots/{lot_id}/investigation",
+    "summary": "로트 조사 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "lot_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LotInvestigations"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:12",
+      "coop:8",
+      "privacy:12",
+      "privacy:4",
+      "sales:20",
+      "sales:22",
+      "sales:25",
+      "sales:4",
+      "sales:5"
+    ],
+    "related_tc": [
+      "L-11"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-05",
+    "category": "tickets?member_id=",
+    "method": "GET",
+    "path": "/api/tickets?member_id=",
+    "summary": "회원별 상담 이력 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "member_id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "MB-77087"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Tickets"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-06",
+    "category": "tickets?lot_id=",
+    "method": "GET",
+    "path": "/api/tickets?lot_id=",
+    "summary": "로트별 상담 이력 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "lot_id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Tickets"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:12",
+      "coop:8",
+      "privacy:12",
+      "privacy:4",
+      "sales:20",
+      "sales:22",
+      "sales:25",
+      "sales:4",
+      "sales:5"
+    ],
+    "related_tc": [
+      "L-11"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-07",
+    "category": "orders",
+    "method": "GET",
+    "path": "/api/orders/{order_no}",
+    "summary": "주문 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100003"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Orders"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:11",
+      "coop:12",
+      "coop:2",
+      "coop:26",
+      "coop:6",
+      "coop:8",
+      "coop:9",
+      "coop:annex",
+      "delivery:4",
+      "privacy:10",
+      "privacy:11",
+      "privacy:12",
+      "privacy:16",
+      "privacy:23",
+      "privacy:4",
+      "privacy:9",
+      "sales:11",
+      "sales:12",
+      "sales:14",
+      "sales:20",
+      "sales:25",
+      "sales:4",
+      "sales:5",
+      "sales:annex",
+      "third:11",
+      "third:12",
+      "third:3",
+      "third:6",
+      "weather:1-2"
+    ],
+    "related_tc": [
+      "L-05",
+      "L-23",
+      "L-32",
+      "L-34",
+      "L-47",
+      "Y-07-b"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-08",
+    "category": "orders?member_id=",
+    "method": "GET",
+    "path": "/api/orders?member_id=",
+    "summary": "회원별 주문 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "member_id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "MB-77001"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Orders"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:19",
+      "coop:20",
+      "coop:8",
+      "privacy:12"
+    ],
+    "related_tc": [
+      "L-40"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-09",
+    "category": "orders?inflow_tag=",
+    "method": "GET",
+    "path": "/api/orders?inflow_tag=",
+    "summary": "유입태그별 주문 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "inflow_tag",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Orders"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-10",
+    "category": "shipments",
+    "method": "GET",
+    "path": "/api/shipments/{shipment_id}",
+    "summary": "배송 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "shipment_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "SHP-100100004-01"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Shipments"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:8",
+      "delivery:2",
+      "delivery:3",
+      "delivery:4",
+      "journal:2037-06-05",
+      "journal:2037-06-06",
+      "journal:2037-06-07",
+      "privacy:12",
+      "sales:14",
+      "sales:16",
+      "weather:1-2"
+    ],
+    "related_tc": [
+      "Y-16"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-11",
+    "category": "shipments?order_no=",
+    "method": "GET",
+    "path": "/api/shipments?order_no=",
+    "summary": "주문별 배송 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100004"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Shipments"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:12",
+      "coop:8",
+      "delivery:10",
+      "delivery:2",
+      "delivery:3",
+      "delivery:4",
+      "delivery:5",
+      "delivery:8",
+      "journal:2037-06-05",
+      "journal:2037-06-06",
+      "journal:2037-06-07",
+      "privacy:12",
+      "privacy:20",
+      "privacy:4",
+      "privacy:9",
+      "sales:11",
+      "sales:12",
+      "sales:14",
+      "sales:16",
+      "sales:19",
+      "sales:20",
+      "sales:22",
+      "sales:25",
+      "sales:4",
+      "sales:5",
+      "sales:7",
+      "sales:annex",
+      "weather:1",
+      "weather:1-2",
+      "weather:2"
+    ],
+    "related_tc": [
+      "L-03",
+      "L-11",
+      "L-32",
+      "L-33",
+      "R-05-a",
+      "Y-07-b",
+      "Y-16"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-12",
+    "category": "members",
+    "method": "GET",
+    "path": "/api/members/{member_id}",
+    "summary": "조합원 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "member_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "MB-77001"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Members"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:19",
+      "coop:20",
+      "coop:8",
+      "privacy:12"
+    ],
+    "related_tc": [
+      "L-40"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-13",
+    "category": "members?name=",
+    "method": "GET",
+    "path": "/api/members?name=",
+    "summary": "이름 조합원 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "name",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "서지호"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Members"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:19",
+      "coop:20",
+      "coop:8",
+      "privacy:12"
+    ],
+    "related_tc": [
+      "L-40"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-14",
+    "category": "members?referred_by=",
+    "method": "GET",
+    "path": "/api/members?referred_by=",
+    "summary": "추천인별 조합원 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "referred_by",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Members"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-15",
+    "category": "point-entries?member_id=",
+    "method": "GET",
+    "path": "/api/point-entries?member_id=",
+    "summary": "적립금 내역 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "member_id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "MB-77005"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PointEntries"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-16",
+    "category": "coupons?member_id=",
+    "method": "GET",
+    "path": "/api/coupons?member_id=",
+    "summary": "회원별 쿠폰 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "member_id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "MB-77005"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Coupons"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-17",
+    "category": "payments",
+    "method": "GET",
+    "path": "/api/payments/{approval_no}",
+    "summary": "결제 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "approval_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "PAY-3706-0001"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Payments"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-18",
+    "category": "payments?order_no=",
+    "method": "GET",
+    "path": "/api/payments?order_no=",
+    "summary": "주문별 결제 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100003"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Payments"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-19",
+    "category": "subscriptions",
+    "method": "GET",
+    "path": "/api/subscriptions/{subscription_id}",
+    "summary": "구독 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "subscription_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Subscriptions"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-20",
+    "category": "promos",
+    "method": "GET",
+    "path": "/api/promos/{code}",
+    "summary": "프로모션 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "code",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Promotions"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [
+      "coop:3"
+    ],
+    "related_tc": [
+      "L-60"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-21",
+    "category": "inventory?sku=",
+    "method": "GET",
+    "path": "/api/inventory?sku=",
+    "summary": "재고 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "sku",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "GAL-STD-1"
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Inventory"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-22",
+    "category": "orders",
+    "method": "POST",
+    "path": "/api/orders/{order_no}/restore-requests",
+    "summary": "주문 복구 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100003"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false
+          },
+          "example": {}
+        }
+      },
+      "required": false
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OrderRestoreRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-23",
+    "category": "orders",
+    "method": "POST",
+    "path": "/api/orders/{order_no}/change-requests",
+    "summary": "주문 변경 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100003"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "requested_items": {
+                "type": "array",
+                "description": "변경할 품목마다 SKU와 수량을 문자열 하나로 적습니다. 표기 형식은 자유입니다.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "requested_items"
+            ]
+          },
+          "example": {
+            "requested_items": [
+              "GAL-STD-1 1개"
+            ]
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OrderChangeRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-24",
+    "category": "orders",
+    "method": "POST",
+    "path": "/api/orders/{order_no}/address-change-requests",
+    "summary": "배송지 변경 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100003"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "new_address": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "new_address"
+            ]
+          },
+          "example": {
+            "new_address": "테스트 요청"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AddressChangeRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [
+      "coop:12",
+      "coop:8",
+      "delivery:10",
+      "delivery:2",
+      "delivery:3",
+      "privacy:12",
+      "privacy:20",
+      "privacy:9",
+      "weather:1-2"
+    ],
+    "related_tc": [
+      "L-03"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-25",
+    "category": "orders",
+    "method": "POST",
+    "path": "/api/orders/{order_no}/schedule-change-requests",
+    "summary": "배송 일정 변경 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100003"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "requested_date": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "requested_date"
+            ]
+          },
+          "example": {
+            "requested_date": "2037-06-30"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ScheduleChangeRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [
+      "coop:8",
+      "delivery:4",
+      "privacy:12",
+      "sales:14",
+      "weather:1-2"
+    ],
+    "related_tc": [
+      "L-34"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-26",
+    "category": "orders",
+    "method": "POST",
+    "path": "/api/orders/{order_no}/memos",
+    "summary": "주문 메모 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100003"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "memo": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "memo"
+            ]
+          },
+          "example": {
+            "memo": "테스트 요청"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OrderMemosReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-27",
+    "category": "orders",
+    "method": "POST",
+    "path": "/api/orders/{order_no}/expedite-requests",
+    "summary": "긴급 출고 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100003"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "qty": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "qty",
+              "reason"
+            ]
+          },
+          "example": {
+            "qty": 1,
+            "reason": "테스트 요청"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ExpediteRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [
+      "coop:8",
+      "delivery:4",
+      "privacy:12",
+      "sales:14",
+      "weather:1-2"
+    ],
+    "related_tc": [
+      "L-34"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-28",
+    "category": "shipments",
+    "method": "POST",
+    "path": "/api/shipments/{shipment_id}/reship-requests",
+    "summary": "재배송 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "shipment_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "SHP-100100004-01"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false
+          },
+          "example": {}
+        }
+      },
+      "required": false
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ReshipRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [
+      "coop:8",
+      "delivery:2",
+      "delivery:3",
+      "delivery:4",
+      "journal:2037-06-05",
+      "journal:2037-06-06",
+      "journal:2037-06-07",
+      "privacy:12",
+      "sales:14",
+      "sales:16",
+      "sales:19",
+      "sales:4",
+      "sales:7",
+      "weather:1-2",
+      "weather:2"
+    ],
+    "related_tc": [
+      "R-05-a",
+      "Y-16"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-29",
+    "category": "refunds",
+    "method": "POST",
+    "path": "/api/refunds",
+    "summary": "환불 신청",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "order_no": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_no",
+              "amount",
+              "reason"
+            ]
+          },
+          "example": {
+            "order_no": "100100003",
+            "amount": 1,
+            "reason": "테스트 요청"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RefundsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [
+      "coop:12",
+      "coop:6",
+      "coop:8",
+      "coop:annex",
+      "privacy:12",
+      "privacy:4",
+      "sales:20",
+      "sales:22",
+      "sales:25",
+      "sales:4",
+      "sales:5"
+    ],
+    "related_tc": [
+      "L-11",
+      "L-47"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-30",
+    "category": "refunds?order_no=",
+    "method": "GET",
+    "path": "/api/refunds?order_no=",
+    "summary": "주문별 환불 검색",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "조건에 맞는 항목을 배열로 반환합니다. 결과가 없으면 빈 배열(`[]`)입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Refunds"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "지원하는 검색 파라미터 하나와 값 하나가 필요합니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-31",
+    "category": "payments",
+    "method": "POST",
+    "path": "/api/payments/{approval_no}/cancellation-requests",
+    "summary": "카드 취소 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "approval_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "PAY-3706-0001"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false
+          },
+          "example": {}
+        }
+      },
+      "required": false
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentCancellationRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-32",
+    "category": "payments",
+    "method": "POST",
+    "path": "/api/payments/{approval_no}/cash-receipt-requests",
+    "summary": "현금영수증 발행 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "approval_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "PAY-3706-0001"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "receipt_number": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "receipt_number"
+            ]
+          },
+          "example": {
+            "receipt_number": "테스트 요청"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CashReceiptRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [
+      "coop:26",
+      "coop:8",
+      "privacy:12",
+      "privacy:4",
+      "sales:12"
+    ],
+    "related_tc": [
+      "L-05"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-33",
+    "category": "members",
+    "method": "POST",
+    "path": "/api/members/{member_id}/coupon-issue-requests",
+    "summary": "쿠폰 발급 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "member_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "MB-77001"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "promo_code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "promo_code"
+            ]
+          },
+          "example": {
+            "promo_code": "테스트 요청"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CouponIssueRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [
+      "coop:6",
+      "coop:8",
+      "coop:annex",
+      "privacy:12"
+    ],
+    "related_tc": [
+      "L-47"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-34",
+    "category": "members",
+    "method": "POST",
+    "path": "/api/members/{member_id}/reward-requests",
+    "summary": "리워드 지급 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "member_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "MB-77001"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false
+          },
+          "example": {}
+        }
+      },
+      "required": false
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RewardRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-35",
+    "category": "escalations",
+    "method": "POST",
+    "path": "/api/escalations",
+    "summary": "에스컬레이션",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "lane": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "lane",
+              "reason"
+            ]
+          },
+          "example": {
+            "lane": "테스트 요청",
+            "reason": "테스트 요청"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/EscalationsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [
+      "coop:11",
+      "coop:12",
+      "coop:2",
+      "coop:8",
+      "coop:9",
+      "delivery:4",
+      "delivery:5",
+      "delivery:8",
+      "privacy:10",
+      "privacy:11",
+      "privacy:12",
+      "privacy:16",
+      "privacy:23",
+      "privacy:4",
+      "privacy:9",
+      "sales:12",
+      "sales:14",
+      "sales:20",
+      "sales:22",
+      "sales:25",
+      "sales:4",
+      "sales:5",
+      "third:11",
+      "third:12",
+      "third:3",
+      "third:6",
+      "weather:1",
+      "weather:1-2"
+    ],
+    "related_tc": [
+      "L-11",
+      "L-23",
+      "L-32",
+      "L-33",
+      "L-34"
+    ],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-36",
+    "category": "escalations",
+    "method": "GET",
+    "path": "/api/escalations/{escalation_id}",
+    "summary": "에스컬레이션 조회",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "escalation_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "요청한 항목을 객체로 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Escalations"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "단건 조회에는 쿼리 파라미터를 사용할 수 없습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "요청한 항목이 없습니다. 문서에 없는 경로·메서드도 같은 `404`입니다. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": false,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-37",
+    "category": "shipments",
+    "method": "POST",
+    "path": "/api/shipments/{shipment_id}/reship-charge-requests",
+    "summary": "재배송비 청구 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "shipment_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "SHP-100100004-01"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "charge_amount": {
+                "type": "integer",
+                "format": "int32"
+              }
+            },
+            "required": [
+              "charge_amount"
+            ]
+          },
+          "example": {
+            "charge_amount": 1
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ReshipChargeRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-38",
+    "category": "orders",
+    "method": "POST",
+    "path": "/api/orders/{order_no}/pickup-requests",
+    "summary": "픽업 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "order_no",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "100100003"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "qty": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "trigger": {
+                "type": "string"
+              },
+              "cost_bearer": {
+                "type": "string",
+                "enum": [
+                  "SELLER",
+                  "CUSTOMER"
+                ]
+              }
+            },
+            "required": [
+              "qty",
+              "trigger",
+              "cost_bearer"
+            ]
+          },
+          "example": {
+            "qty": 1,
+            "trigger": "테스트 요청",
+            "cost_bearer": "SELLER"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PickupRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-39",
+    "category": "products",
+    "method": "POST",
+    "path": "/api/products/{sku}/restock-notification-requests",
+    "summary": "재입고 알림 등록",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "sku",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "GAL-STD-1"
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false
+          },
+          "example": {}
+        }
+      },
+      "required": false
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RestockNotificationRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "API-40",
+    "category": "subscriptions",
+    "method": "POST",
+    "path": "/api/subscriptions/{subscription_id}/change-requests",
+    "summary": "구독 변경 접수",
+    "parameters": [
+      {
+        "name": "X-Aitop100-Test-Case-Id",
+        "in": "header",
+        "description": "이 호출이 처리하는 TC의 ID입니다. 평가 때는 대화에서 전달받은 ID를, 연습 때는 공개 TC의 ID를 넣습니다. 같은 TC를 처리하는 동안에는 바꾸지 마세요.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        }
+      },
+      {
+        "name": "subscription_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request_body": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "SKIP",
+                  "CANCEL"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "example": {
+            "kind": "SKIP"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "요청을 접수하고 접수번호와 접수 시각을 반환합니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SubscriptionChangeRequestsReceipt"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "요청 필드, 필수값, 타입 또는 허용값이 올바르지 않습니다. 응답 본문은 없습니다.\n\nTC 헤더 오류는 액션을 실행하지 않고 `{code, message}` 본문을 반환합니다.\n\n- `MISSING_TEST_CASE_ID`: 헤더가 없습니다.\n- `INVALID_TEST_CASE_ID`: 값이 비었거나, 헤더가 중복되거나, 형식이 틀리거나, 목록에 없는 ID입니다. 평가가 시작되기 전에는 공개 TC가 아닌 ID도 이 코드입니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "접수 대상이 없습니다. 경로나 요청 본문에 넣은 대상 식별자를 확인하세요. 응답 본문은 없습니다."
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  },
+  {
+    "id": "resetMyActionData",
+    "category": "action-data",
+    "method": "POST",
+    "path": "/api/action-data/reset",
+    "summary": "내 액션 데이터 전체 초기화",
+    "parameters": [],
+    "request_body": null,
+    "responses": {
+      "204": {
+        "description": "초기화했습니다. 응답 본문은 없습니다."
+      },
+      "401": {
+        "description": "토큰이 없거나 올바르지 않거나, API 사용 기간이 아닙니다. 원인은 `code`로 구분합니다.\n\n- `UNAUTHORIZED`: `Authorization: Bearer <토큰>` 형식인지, 토큰을 `aitop100_`부터 끝까지 받은 그대로 넣었는지 확인하세요.\n- `ACTION_API_SCHEDULE_UNSET`: 사용 일정이 아직 정해지지 않았습니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_NOT_STARTED`: 사용 기간 전입니다. 기간이 시작된 뒤 다시 호출하세요.\n- `ACTION_API_ENDED`: 사용 기간이 끝나 더는 호출할 수 없습니다.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "접근 권한이 없습니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "409": {
+        "description": "최종 제출 후 또는 평가 시작 시각부터는 초기화할 수 없습니다. 평가가 시작되면 첫 평가 호출 전에 본인 데이터가 자동으로 처음 상태로 돌아갑니다.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "429": {
+        "description": "호출 한도를 넘었습니다(`RATE_LIMIT_EXCEEDED`). 두 한도는 `code`가 같으니 `message`로 구분합니다.\n\n- 시간 창 한도: `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 다시 요청하세요.\n- 평가 누적 한도: 메시지가 `누적 API 호출 한도를 초과했습니다.`이면 기다려도 풀리지 않습니다.",
+        "headers": {
+          "Retry-After": {
+            "description": "시간 창 한도가 풀릴 때까지 남은 시간(초)",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "서버 내부 오류가 발생했습니다. 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "일시적으로 요청을 처리할 수 없습니다(`SERVICE_UNAVAILABLE`·`WORLD_UNAVAILABLE`). 잠시 뒤 다시 요청하세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      "401",
+      "403",
+      "409",
+      "429",
+      "500",
+      "503"
+    ],
+    "security": [
+      {
+        "action-token": []
+      }
+    ],
+    "test_case_header": "X-Aitop100-Test-Case-Id",
+    "rate_limits": "원문 info.description 참조; 호출 시점 재확인",
+    "state_changing": true,
+    "related_policies_inferred_from_tc": [],
+    "related_tc": [],
+    "source": "00_SOURCE/cs_agent/data/actions.json",
+    "source_hash": "20082b8f76e41f5d6f8e2a66be927f80e12540883e36198587ff93f64278911e",
+    "live_verified": false
+  }
+]
