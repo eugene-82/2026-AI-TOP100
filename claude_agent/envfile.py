@@ -34,6 +34,7 @@ PRICES = {
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
+    "gpt-6.1-terra": (1.00, 5.00),  # Codex README, OpenAI docs read 2026-10-31; re-check before billing decisions
 }
 
 

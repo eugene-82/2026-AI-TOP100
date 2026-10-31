@@ -141,8 +141,11 @@ async def handle(text, data, *, llm=None, http=None, kb=None, live_writes=None, 
         live_writes = os.getenv("CS_LIVE_POST_APPROVED", "false").lower() == "true"
     client = None
     owns_llm = llm is None
+    fallback = None
     if llm is None:
-        llm = llm_mod.configured()
+        llm, fallback = llm_mod.configured()
+    elif isinstance(llm, tuple):
+        llm, fallback = llm
     try:
         if case["tc_id"] and token:
             state_dir = Path(os.getenv("CS_STATE_DIR", str(ROOT / ".state")))
@@ -150,11 +153,13 @@ async def handle(text, data, *, llm=None, http=None, kb=None, live_writes=None, 
             client = EvalActionClient(token, case["tc_id"], limiter, http=http, deadline=deadline, live_writes=live_writes)
         said = [h["text"] for h in case["history"] if h["role"] == "user"] + [inbound.text or ""]
         guard = ToolGuard(client or _NoClient(), case, kb, live_writes=live_writes, customer_messages=said)
-        graph = CSGraph(llm, guard, kb, case, inbound, deadline=deadline)
+        graph = CSGraph(llm, guard, kb, case, inbound, deadline=deadline, fallback=fallback)
         reply = await graph.run()
         diag["network_calls"] = guard.log
         diag["trace"] = graph.trace
         diag["usage"] = graph.usage
+        diag["fallback_reason"] = graph.fallback_reason
+        diag["provider_used"] = getattr(graph.llm, "provider", None)
     except Exception as exc:
         log.exception("turn failed")
         diag["error"] = type(exc).__name__
@@ -162,11 +167,13 @@ async def handle(text, data, *, llm=None, http=None, kb=None, live_writes=None, 
     finally:
         if client:
             await client.close()
-        if owns_llm and llm is not None:
-            try:
-                await asyncio.wait_for(llm.close(), 1)
-            except Exception:
-                pass
+        if owns_llm:
+            for provider in (llm, fallback):
+                if provider is not None:
+                    try:
+                        await asyncio.wait_for(provider.close(), 1)
+                    except Exception:
+                        pass
     reply = to_simple_text(reply)
     if case["tc_id"]:
         case["history"].append({"role": "user", "text": (inbound.text or "(첨부)")[:1500]})

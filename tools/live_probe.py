@@ -38,7 +38,7 @@ async def probe_llm():
         turn = await chat.step(
             "너는 쇼핑몰 상담원이다. 상품 가격 질문에는 반드시 API_01 도구로 조회한다.",
             [TOOL],
-            [chat.user("WTM-STD-8 상품 지금 가격 얼마예요?")],
+            [{"role": "user", "content": "WTM-STD-8 상품 지금 가격 얼마예요?", "images": []}],
         )
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200], "ms": round((time.monotonic() - t0) * 1000)}

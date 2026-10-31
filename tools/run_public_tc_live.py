@@ -76,7 +76,7 @@ async def customer_orders(tc, account):
 async def customer_reply(sim, situation, orders, transcript):
     convo = "\n".join(f"{'고객' if r == 'user' else '상담원'}: {t}" for r, t in transcript)
     turn = await sim.step(CUSTOMER + f"\n\n[상황]\n{situation}\n\n[내 주문 목록]\n{orders}", [],
-                          [sim.user(f"지금까지 대화:\n{convo}\n\n고객의 다음 말:")])
+                          [{"role": "user", "content": f"지금까지 대화:\n{convo}\n\n고객의 다음 말:", "images": []}])
     return turn.text.strip()
 
 
@@ -114,7 +114,8 @@ async def run_tc(tc, turns, sim, model, untrusted=False):
         steps.append({
             "customer": message, "agent": reply, "elapsed_ms": diag.get("elapsed_ms"), "chars": len(reply),
             "llm_calls": len(usage), "llm_ms": [ms for name, ms in diag.get("trace", []) if name == "agent"],
-            "tokens": tok, "cost_usd": envfile.cost_usd(model, tok), "calls": diag.get("network_calls"),
+            "tokens": tok, "cost_usd": round(sum(envfile.cost_usd(u.get("model", model), u) for u in usage), 6),
+            "provider": diag.get("provider_used"), "fallback_reason": diag.get("fallback_reason"), "calls": diag.get("network_calls"),
             "error": diag.get("error"), "served_by": sorted({u.get("model") for u in usage if u.get("model")}),
         })
         transcript += [("user", message), ("assistant", reply)]
@@ -146,13 +147,14 @@ async def main():
         print("BLOCKED: set LIVE_TEST_ENABLED=true in .env.local (real model + real Action API GET).")
         return 2
     print("env:", envfile.presence("ANTHROPIC_API_KEY", "AITOP100_ACTION_TOKEN"), "| live POST:", os.getenv("CS_LIVE_POST_APPROVED", "false"))
-    sim = llm_mod.configured()
+    primary, fallback = llm_mod.configured()
+    sim = fallback or primary  # customer simulator
     if sim is None or not os.getenv("AITOP100_ACTION_TOKEN"):
         print("BLOCKED: model credentials or AITOP100_ACTION_TOKEN missing — no calls made.")
         return 2
     os.environ["CS_LIVE_POST_APPROVED"] = "false"  # this runner never sends POSTs
     os.environ.setdefault("CS_POST_DRY_RUN", "true")  # guarded POSTs return a not-sent receipt
-    model = os.getenv("CS_LLM_MODEL", "claude-opus-5-5")
+    model = os.getenv("CS_PRIMARY_MODEL") or os.getenv("CS_FALLBACK_MODEL", "")
     print(f"model={model} effort={os.getenv('CS_LLM_EFFORT', 'low')} knowledge={shared().stats()['documents']} docs")
     report = []
     for tc in tcs:

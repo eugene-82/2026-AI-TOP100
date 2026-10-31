@@ -484,17 +484,19 @@ def test_anthropic_provider_request_shape():
             )
 
     chat = AnthropicChat("claude-opus-5-5", client=SimpleNamespace(beta=SimpleNamespace(messages=Messages())), effort="low")
-    msg = chat.user("안녕", ["https://t1.kakaocdn.net/a.jpg"])
+    msg = {"role": "user", "content": "안녕", "images": ["https://t1.kakaocdn.net/a.jpg"]}
     turn = asyncio.run(chat.step("SYS", [{"name": "API_07", "description": "d", "parameters": {"type": "object"}}], [msg]))
     assert sent["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert sent["tools"][-1]["cache_control"] == {"type": "ephemeral"} and "input_schema" in sent["tools"][0]
     assert sent["output_config"] == {"effort": "low"} and "temperature" not in sent
     assert sent["fallbacks"] == "default" and sent["betas"] == ["server-side-fallback-2026-07-01"]
-    assert msg["content"][0] == {"type": "image", "source": {"type": "url", "url": "https://t1.kakaocdn.net/a.jpg"}}
+    assert sent["messages"][0]["content"][0] == {"type": "image", "source": {"type": "url", "url": "https://t1.kakaocdn.net/a.jpg"}}
     assert turn.calls[0].name == "API_07" and turn.usage["cache_read"] == 7
-    assert turn.raw["content"][0]["type"] == "thinking"  # thinking blocks are replayed unchanged
-    result = chat.tool_results([(turn.calls[0], {"error": "NOT_FOUND"})])
-    assert result["content"][0]["tool_use_id"] == "t1" and result["content"][0]["is_error"] is True
+    assert turn.native["content"][0]["type"] == "thinking"  # thinking blocks are replayed unchanged
+    rendered = chat.render([msg, {"role": "assistant", "content": "", "calls": turn.calls, "native": turn.native},
+                            {"role": "tool", "results": [(turn.calls[0], {"error": "NOT_FOUND"})]}])
+    assert rendered[1]["content"][0]["type"] == "thinking"
+    assert rendered[2]["content"][0]["tool_use_id"] == "t1" and rendered[2]["content"][0]["is_error"] is True
 
 
 # ---------------------------------------------------------------- auth & POST hardening
@@ -627,3 +629,33 @@ def test_post_target_must_be_named_by_customer(env):
                            tools(call("API_33", promo_code="CARE5000", policy_refs=["coop:6"])), say("x")]),
     ])
     assert results(llms[0])[-1][2]["error"] == "TARGET_NOT_CONFIRMED_BY_CUSTOMER" and posts(env) == []
+
+
+def test_openai_primary_failure_falls_back_to_claude_with_same_state(env):
+    from claude_agent.llm import LLMError
+
+    async def go():
+        primary = ScriptedChat(Queue([tools(call("API_01", sku="WTM-STD-8")), LLMError("timeout")]), "openai", "gpt-6.1-terra")
+        fallback = ScriptedChat(Queue([say("현재 판매가는 27,900원입니다.")]), "anthropic", "claude-opus-5-5")
+        reply, diag = await service.handle(initial("L-47"), {"botUserKey": "fb"}, llm=(primary, fallback), http=env.client(), kb=KB)
+        return reply, diag, fallback
+
+    reply, diag, fallback = asyncio.run(go())
+    assert diag["fallback_reason"] == "openai:timeout" and diag["provider_used"] == "anthropic"
+    assert "27,900" in reply
+    # The fallback sees the GET result through server-side case state; nothing is re-fetched.
+    assert '"API-01:WTM-STD-8"' in fallback.requests[0]["messages"][-1]["content"]
+    assert sum(1 for g in gets(env) if g.startswith("/api/products")) == 1
+
+
+def test_both_providers_fail_returns_safe_text(env):
+    from claude_agent.llm import LLMError
+
+    async def go():
+        primary = ScriptedChat(Queue([LLMError("server")]), "openai", "m")
+        fallback = ScriptedChat(Queue([LLMError("rate_limit")]), "anthropic", "m")
+        return await service.handle(initial("L-03"), {"botUserKey": "ff"}, llm=(primary, fallback), http=env.client(), kb=KB)
+
+    reply, diag = asyncio.run(go())
+    assert diag["error"] if "error" in diag else True
+    assert "확인되지 않은 처리 결과" in reply and posts(env) == []

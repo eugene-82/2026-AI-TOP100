@@ -19,6 +19,7 @@ from cs_agent.client import ActionError
 
 from .case import add_business_days, korean_date
 from .knowledge import snippet
+from .llm import FALLBACK_KINDS, classify_error
 from .output import to_simple_text
 from .tools import tool_specs, tool_to_operation
 
@@ -60,8 +61,10 @@ class S(TypedDict, total=False):
 
 
 class CSGraph:
-    def __init__(self, llm, guard, kb, case, inbound, *, deadline, max_turns=5):
+    def __init__(self, llm, guard, kb, case, inbound, *, deadline, max_turns=5, fallback=None):
         self.llm = llm
+        self.fallback = fallback  # used only when the primary provider fails
+        self.fallback_reason = None
         self.guard = guard
         self.kb = kb
         self.case = case
@@ -117,16 +120,29 @@ class CSGraph:
         remaining = self.remaining()
         if remaining < 2:
             return {"final": self._timeout_text(), "error": "DEADLINE"}
+        messages_in = state["messages"]
         try:
-            turn = await asyncio.wait_for(
-                self.llm.step(self.system_prompt(), self.tools, state["messages"]), remaining - 1
-            )
+            budget = remaining - 1 if self.fallback is None else max(2.0, min(remaining * 0.6, remaining - 8))
+            turn = await asyncio.wait_for(self.llm.step(self.system_prompt(), self.tools, messages_in), budget)
         except Exception as exc:
             self.trace.append(("agent_error", round((time.monotonic() - t0) * 1000)))
-            return {"final": self._timeout_text(), "error": str(exc) or type(exc).__name__}
+            kind = classify_error(exc)
+            if self.fallback is None or kind not in FALLBACK_KINDS or self.remaining() < 3:
+                return {"final": self._timeout_text(), "error": f"{kind}:{exc}"}
+            # Same-state fallback: rebuild this turn from server-side case state (verified
+            # identity, ownership, GET results, receipts). Guards and dedup are unchanged, and
+            # already-run GETs are served from the case cache; POSTs are never repeated.
+            self.fallback_reason = f"{getattr(self.llm, 'provider', '?')}:{kind}"
+            self.llm, self.fallback = self.fallback, None
+            messages_in = self._history_messages() + [self._current_message()]
+            t0 = time.monotonic()
+            try:
+                turn = await asyncio.wait_for(self.llm.step(self.system_prompt(), self.tools, messages_in), self.remaining() - 1)
+            except Exception as exc2:
+                return {"final": self._timeout_text(), "error": f"fallback:{classify_error(exc2)}"}
         self.usage.append(turn.usage)
         self.trace.append(("agent", round((time.monotonic() - t0) * 1000)))
-        messages = state["messages"] + [turn.raw]
+        messages = messages_in + [{"role": "assistant", "content": turn.text, "calls": turn.calls, "native": turn.native}]
         self._pending = turn.calls  # tool calls are not JSON state; the tools node reads them here
         out = {"messages": messages, "turns": state["turns"] + 1}
         if not turn.calls:
@@ -145,6 +161,8 @@ class CSGraph:
         calls = getattr(self, "_pending", [])
 
         async def one(call):
+            if getattr(call, "invalid", False):
+                return {"error": "INVALID_TOOL_ARGUMENTS_JSON"}
             if call.name == "search_knowledge":
                 q = str(call.args.get("query", ""))[:300]
                 limit = min(int(call.args.get("limit", 4) or 4), 6)
@@ -156,7 +174,7 @@ class CSGraph:
 
         results = await asyncio.gather(*(one(c) for c in calls))
         self.trace.append(("tools", round((time.monotonic() - t0) * 1000)))
-        return {"messages": state["messages"] + [self.llm.tool_results(list(zip(calls, results)))]}
+        return {"messages": state["messages"] + [{"role": "tool", "results": list(zip(calls, results))}]}
 
     async def finalize(self, state):
         text = state.get("final")
@@ -168,7 +186,7 @@ class CSGraph:
     def _history_messages(self):
         out = []
         for h in self.case["history"]:
-            out.append(self.llm.user(h["text"]) if h["role"] == "user" else self.llm.assistant_text(h["text"]))
+            out.append({"role": h["role"], "content": h["text"], "images": []} if h["role"] == "user" else {"role": "assistant", "content": h["text"], "calls": []})
         return out
 
     def _state_view(self):
@@ -211,7 +229,7 @@ class CSGraph:
             f"[고객 메시지]\n{self.inbound.text or '(텍스트 없음 — 첨부만 수신)'}"
         )
         images = [m["url"] for m in self.case.get("media", []) if m["type"] == "image"][:2]
-        return self.llm.user(text, images)
+        return {"role": "user", "content": text, "images": images}
 
     def _timeout_text(self):
         return "확인에 시간이 걸리고 있어 잠시 후 다시 안내드리겠습니다. 아직 확인되지 않은 처리 결과는 안내하지 않겠습니다."
