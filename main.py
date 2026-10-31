@@ -40,6 +40,10 @@ _seen_ids = OrderedDict()  # bounded per-process deduplication
 # ─────────────────────────────────────────────
 async def generate_reply(text: str, d: dict) -> str:
     if os.getenv("CS_AGENT_ENABLED", "false").lower() == "true":
+        if os.getenv("CS_AGENT_IMPL", "codex").lower() == "claude":
+            from claude_agent.service import reply as claude_reply
+
+            return await claude_reply(text, d)
         from cs_agent.service import reply as cs_reply
 
         return await cs_reply(text, d)
