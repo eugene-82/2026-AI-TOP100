@@ -54,6 +54,28 @@ async def generate_reply(text: str, d: dict) -> str:
     return f"echo: {text}"
 
 
+@app.on_event("startup")
+async def warm_up() -> None:
+    # Import the agent and build the knowledge index before traffic arrives; doing it
+    # inside the first background task blocks the event loop and delays the webhook 2xx.
+    if (
+        os.getenv("CS_AGENT_ENABLED", "false").lower() == "true"
+        and os.getenv("CS_AGENT_IMPL", "codex").lower() == "claude"
+    ):
+        try:
+            from claude_agent import graph, llm, service  # noqa: F401
+            from claude_agent.knowledge import shared
+
+            for sdk in ("openai", "anthropic"):  # provider SDKs are imported lazily otherwise
+                try:
+                    __import__(sdk)
+                except ImportError:
+                    pass
+            log.info("claude agent warmed up: %s docs", shared().stats()["documents"])
+        except Exception:
+            log.exception("claude agent warm-up failed")
+
+
 @app.get("/")
 async def health() -> dict:
     return {"ok": True}
