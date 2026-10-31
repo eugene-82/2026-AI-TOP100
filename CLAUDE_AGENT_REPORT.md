@@ -82,3 +82,51 @@ $env:LIVE_TEST_ENABLED='true'; python tools/run_public_tc_live.py L-03 L-11 --tu
 **Medium**
 - 지식 검색은 문자 bigram BM25(임베딩 없음). 관련 지식 후보 품질은 질문 표현에 따라 흔들림.
 - 음성 전사는 OpenAI 키가 있을 때만. 없으면 텍스트 재질문.
+
+---
+
+# 2차: 실전 연결 검증 준비 및 배포 전 Critical 점검 (2026-10-31)
+
+## 실제 호출 결과
+| 항목 | 결과 |
+|---|---|
+| 자격증명 | `ANTHROPIC_API_KEY`·`AITOP100_ACTION_TOKEN` 모두 **미설정**(프로세스·사용자 환경변수·`.env.local` 확인, 값 미출력) |
+| 실제 Anthropic 호출 / Tool Calling | **0회 — 미검증** (`tools/live_probe.py` → BLOCKED, exit 2) |
+| 실제 Action API GET | **0회 — 미검증** |
+| 실제 TC LLM 판단·호출 순서 | **0/15 — 미검증** (`tools/run_public_tc_live.py` → BLOCKED) |
+| p50/p95, 토큰, 비용 | 측정 불가(실호출 없음). 측정 코드는 준비됨 |
+| POST / reset / 배포 / push / 제출 | 0 / 0 / 0 / 0 / 0 |
+| 테스트 | 327 passed (Mock·로컬, 외부 호출 0) |
+
+## 인증 Critical 점검 결과
+- **인입 계정의 출처**: 웹훅 payload `d`에서 코드가 받는 필드는 `content, botUserKey, botGroupKey, callbackToken, id`뿐이다. 「인입 계정: 회원 로그인 · 이름 · 019-****-NNNN」은 공개 TC 문서의 `case metadata` 본문에만 있고, 평가 때 이것이 메시지 **본문 텍스트**로 오는지 별도 필드로 오는지는 확인되지 않았다. 카카오 봇 공식 문서(developers.kakao.com/docs/ko/bot/rest-api, /common)는 이번 조회에서도 404로 열리지 않았다.
+- **누가 인증했는가**: 본문 텍스트는 대화 상대가 입력할 수 있으므로 인증값이 아니다. → 기본값을 **미신뢰**로 변경했다.
+- 현재 단계 분리:
+  1. 계정 인증 — 신뢰 출처만 인정: (a) 운영자가 확인한 구조화 필드 `CS_TRUSTED_ACCOUNT_FIELD`, (b) 신뢰 하네스의 `trusted_account`(공식 TC 파일), (c) 운영자가 평가 채널 주입을 확인한 뒤 켜는 `CS_TRUST_CASE_METADATA=true`(케이스 첫 메시지에서만). 기본은 모두 꺼져 있다.
+  2. 회원 연결 — 이름 + 전화 앞3·끝4 + ACTIVE + 유일 일치. **식별일 뿐 인증이 아니며** 1단계가 신뢰일 때만 실행한다. 형식이 불명확하면(`ACCOUNT_FORMAT_UNCLEAR`) API-13도 호출하지 않는다.
+  3. 주문 귀속 — 주문마다 API-07로 별도 확인.
+- 미신뢰 상태에서는 API-13을 포함한 모든 민감 GET과 POST가 네트워크 호출 전에 차단된다(`ACCOUNT_NOT_TRUSTED`). 공개 GET(상품·프로모션·재고)과 담당자 이관(API-35)만 가능하다.
+- 웹훅마다 payload **키 이름만** 로그로 남겨(값 제외) 평가 채널이 어떤 필드를 보내는지 첫 실연결에서 확인할 수 있게 했다.
+
+## POST 서버 검증 (CS_LIVE_POST_APPROVED=false 유지)
+모델이 원한다는 이유만으로는 실행되지 않는다. 순서대로 모두 통과해야 하며, 마지막 스위치가 꺼져 있으면 네트워크로 나가지 않는다.
+1. 허용 작업: 봇 재량 작업 8종(API-24/25/27/28/29/32/33/35)만. 나머지 POST는 `HUMAN_ONLY_OPERATION`, 모델 도구 목록에서도 제외
+2. 본인 귀속: 주문·배송·결제를 이 케이스에서 확인했어야 함
+3. 금액·권한 상한: 환불 ≤ 결제액 및 ≤ 50,000원(에스컬레이션 절차서 제5조②, `CS_BOT_REFUND_CAP`), 보상 쿠폰 ≤ CARE10000, 케이스당 쿠폰 1장, 긴급 출고 수량 ≤ 주문 수량, 상세주소(숫자 포함 8자 이상)
+4. 공식 정책: `policy_refs`의 규정 id가 지식 베이스에 실제로 있어야 함
+5. 고객 의사: 고객 본인 메시지에 해당 작업 요청(키워드 + 요청형, 의문문 제외, 이후 거절 없음) 또는 서버가 기록한 정확히 같은 제안에 대한 다음 턴 동의. 없으면 `CUSTOMER_CONFIRMATION_REQUIRED`로 제안만 저장
+6. 중복 방지: 같은 작업+대상은 케이스당 1회. 본문이 달라도 재전송하지 않음
+7. 실접수 스위치
+
+남은 한계: 5번은 규칙 기반이라 우회 표현을 모두 막지 못한다. 3번의 50,000원은 권한 위임표 원문이 아니라 절차서 인용 조항 근거다.
+
+## 배포 가능 여부: **불가 (현시점)**
+- 실제 LLM·Action API·카카오 왕복 검증 0회
+- 인입 계정 전달 형식 미확인 → 현재 설정으로 배포하면 개인 조회·접수가 전부 차단된다(안전하지만 TC 대부분 실패)
+- 실연결 검증 후 다음 중 하나가 필요: 구조화 필드 확인(`CS_TRUSTED_ACCOUNT_FIELD`) 또는 평가 채널이 metadata를 주입한다는 확인 후 `CS_TRUST_CASE_METADATA=true`(위조 위험 수용 결정)
+
+## 실행 방법
+1. `2026-AI-TOP100-claude\.env.local.example`을 같은 폴더의 `.env.local`로 복사해 키·토큰 입력(git 제외됨)
+2. `python tools/live_probe.py` — LLM 1회 + 공개 GET 2회
+3. `python tools/run_public_tc_live.py` — 대표 5개(L-47, L-23, L-03, L-11, L-20). `all`이면 15개
+4. 결과: `.state/live_tc_report.json` (말풍선별 지연·LLM 횟수·토큰·비용·도구 호출·오류, p50/p95)

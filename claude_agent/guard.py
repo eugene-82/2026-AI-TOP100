@@ -7,6 +7,7 @@ require the live-write switch. Results are sanitized before the model sees them.
 
 import asyncio
 import json
+import os
 import re
 import secrets
 import time
@@ -15,6 +16,8 @@ import httpx
 
 from cs_agent.client import BASE_URL, OPERATIONS, ActionClient, ActionError
 from cs_agent.models import INPUTS
+
+from .intent import customer_requested, is_affirmative
 
 TC_FORMAT = re.compile(r"^[A-Z]-\d{2}(?:-[a-z])?$")
 PRIVATE_FIELDS = {
@@ -31,6 +34,10 @@ ORDER_POSTS = {"API-22", "API-23", "API-24", "API-25", "API-26", "API-27", "API-
 SHIPMENT_POSTS = {"API-28", "API-37"}
 PAYMENT_POSTS = {"API-31", "API-32"}
 MEMBER_POSTS = {"API-33", "API-34"}
+# POSTs the bot may perform on its own (escalation procedure art. 5); everything else is human-only.
+ALLOWED_POSTS = {"API-24", "API-25", "API-27", "API-28", "API-29", "API-32", "API-33", "API-35"}
+REFUND_CAP = int(os.getenv("CS_BOT_REFUND_CAP", "50000"))
+COUPON_CAP = 10000
 
 
 class EvalActionClient(ActionClient):
@@ -106,7 +113,8 @@ def nest(oid, flat):
 
 
 class ToolGuard:
-    def __init__(self, client, case, kb, *, live_writes=False):
+    def __init__(self, client, case, kb, *, live_writes=False, customer_messages=()):
+        self.customer_messages = list(customer_messages)  # oldest -> newest, current last
         self.client = client
         self.case = case
         self.kb = kb
@@ -124,17 +132,28 @@ class ToolGuard:
         if not account.get("logged_in"):
             c["member_status"] = "NO_LOGIN"
             return None
+        # Step 1 — account authentication: only a trusted source may vouch for the login
+        # display. Text a user can type (case metadata in the message body) is a claim.
+        if not c.get("account_trusted"):
+            c["member_status"] = "ACCOUNT_UNTRUSTED"
+            return None
+        # Step 2 — member linking. Name + masked phone only *identifies* the trusted
+        # account's member record; it is not authentication by itself.
+        if not (account.get("name") and account.get("phone_last4") and account.get("phone_prefix")):
+            c["member_status"] = "ACCOUNT_FORMAT_UNCLEAR"
+            return None
         members = dump(await self._call("API-13", {"name": account["name"]}))
         matches = [
             m for m in members or []
             if m.get("name") == account["name"]
-            and (not account.get("phone_last4") or re.sub(r"\D", "", m.get("phone", "")).endswith(account["phone_last4"]))
-            and (not account.get("phone_prefix") or re.sub(r"\D", "", m.get("phone", "")).startswith(account["phone_prefix"]))
+            and re.sub(r"\D", "", m.get("phone", "")).endswith(account["phone_last4"])
+            and re.sub(r"\D", "", m.get("phone", "")).startswith(account["phone_prefix"])
+            and m.get("status") == "ACTIVE"
         ]
         if len(matches) == 1:
             m = matches[0]
             c["member_id"] = m["member_id"]
-            c["member_status"] = "RESOLVED"
+            c["member_status"] = "LINKED"
             c["member_profile"] = {k: m.get(k) for k in ("member_id", "member_type", "grade", "status", "joined_at")}
         else:
             c["member_status"] = "AMBIGUOUS" if matches else "NOT_FOUND"
@@ -199,6 +218,13 @@ class ToolGuard:
         if oid in BLOCKED or oid not in OPERATIONS:
             raise ActionError("TOOL_NOT_AVAILABLE")
         method = OPERATIONS[oid]["method"]
+        policy_refs = flat.pop("policy_refs", None)
+        if oid not in PUBLIC_GETS and oid != "API-35":
+            # Every personal GET/POST needs a trusted account AND a linked member.
+            if not c.get("account_trusted"):
+                raise ActionError("ACCOUNT_NOT_TRUSTED")
+            if not c["member_id"]:
+                raise ActionError("LOGIN_ACCOUNT_REQUIRED")
         if oid in MEMBER_GETS or oid in MEMBER_POSTS:
             if not c["member_id"]:
                 raise ActionError("LOGIN_ACCOUNT_REQUIRED")
@@ -206,7 +232,7 @@ class ToolGuard:
         request = INPUTS[oid].model_validate_json(json.dumps(nest(oid, flat))).model_dump(mode="json", exclude_none=True)
         if method == "GET":
             return await self._get(oid, request)
-        return await self._post(oid, request)
+        return await self._post(oid, request, policy_refs)
 
     async def _get(self, oid, req):
         c = self.case
@@ -291,16 +317,27 @@ class ToolGuard:
             return True
         return False
 
-    async def _post(self, oid, req):
+    async def _post(self, oid, req, policy_refs=None):
+        """Server-side checklist; the model wanting to submit is never sufficient.
+
+        1 allowed operation  2 ownership of the target  3 amount/authority caps
+        4 cited official policy  5 customer intent  6 duplicate prevention  7 live switch
+        """
         c = self.case
         body = req.get("body") or {}
-        target = None
+        if oid not in ALLOWED_POSTS:
+            raise ActionError("HUMAN_ONLY_OPERATION")
         if oid in ORDER_POSTS:
             target = req["order_no"]
             if not await self.verify_order(target):
                 raise ActionError("ORDER_NOT_OWNED")
-            if oid == "API-24" and len(body.get("new_address", "").strip()) < 8:
+            address = body.get("new_address", "").strip()
+            if oid == "API-24" and (len(address) < 8 or not re.search(r"\d", address)):
                 raise ActionError("DETAILED_ADDRESS_REQUIRED")
+            if oid == "API-27":
+                ordered = sum(i.get("qty", 0) for i in c["owned_orders"][target].get("items", []))
+                if not 0 < body["qty"] <= ordered:
+                    raise ActionError("QTY_EXCEEDS_ORDER")
         elif oid in SHIPMENT_POSTS:
             target = req["shipment_id"]
             if target not in c["owned_shipments"]:
@@ -309,13 +346,17 @@ class ToolGuard:
             target = req["approval_no"]
             if not await self._owned_payment(target):
                 raise ActionError("PAYMENT_NOT_VERIFIED_IN_THIS_CASE")
-        elif oid in MEMBER_POSTS:
+        elif oid == "API-33":
             target = req["member_id"]
-            if oid == "API-33":
-                code = body["promo_code"].strip().upper()
-                body["promo_code"] = code
-                if code not in c["verified_promos"] and not self._known_code(code):
-                    raise ActionError("UNREGISTERED_PROMO_CODE")
+            code = body["promo_code"].strip().upper()
+            body["promo_code"] = code
+            if code not in c["verified_promos"] and not self._known_code(code):
+                raise ActionError("UNREGISTERED_PROMO_CODE")
+            care = re.fullmatch(r"CARE(\d+)", code)
+            if care and int(care.group(1)) > COUPON_CAP:
+                raise ActionError("APPROVAL_REQUIRED_OVER_CAP")
+            if any(r["operation"] == "API-33" for r in c["receipts"]):
+                raise ActionError("ONE_COUPON_PER_CASE")
         elif oid == "API-29":
             target = body["order_no"]
             if not await self.verify_order(target):
@@ -323,31 +364,54 @@ class ToolGuard:
             paid = c["owned_orders"][target].get("amount", 0)
             if not 0 < body["amount"] <= paid:
                 raise ActionError("REFUND_AMOUNT_EXCEEDS_ORDER")
-        elif oid == "API-35":
+            if body["amount"] > REFUND_CAP:
+                raise ActionError("APPROVAL_REQUIRED_OVER_CAP")  # bot discretion limit (escalation art. 5②)
+        else:  # API-35
             if body["lane"] not in LANES:
                 raise ActionError("INVALID_LANE")
             body["reason"] = re.sub(r"01[016789][- ]?\d{3,4}[- ]?\d{4}", "[연락처 생략]", body["reason"])[:1000]
-            target = body["lane"] + ":" + body["reason"][:60]
-        elif oid == "API-39":
-            if not c["member_id"]:
-                raise ActionError("LOGIN_ACCOUNT_REQUIRED")
-            target = req["sku"]
-        elif oid == "API-40":
-            target = req["subscription_id"]
-            if target not in c["subscriptions"]:
-                raise ActionError("SUBSCRIPTION_NOT_VERIFIED_IN_THIS_CASE")
-        else:
-            raise ActionError("TOOL_NOT_AVAILABLE")
+            orders = re.findall(r"(?<!\d)\d{9}(?!\d)", body["reason"])
+            target = body["lane"] + ":" + (orders[0] if orders else body["reason"][:40])
+        # 6 duplicates: one submission per operation+target per case, even with a different body
         for r in c["receipts"]:
-            if r["operation"] == oid and r["target"] == target and r.get("request") == req:
-                return {"result": r["receipt"], "note": "이미 접수된 동일 요청(재호출 안 함)."}
+            if r["operation"] == oid and r["target"] == target:
+                return {"result": r["receipt"], "note": "이미 접수된 대상(재호출 안 함)."}
+        if oid != "API-35":
+            # 4 cited policy must exist in the knowledge base
+            refs = [x for x in (policy_refs or []) if isinstance(x, str) and self.kb.get(x)]
+            if not refs:
+                raise ActionError("POLICY_REFERENCE_REQUIRED")
+            # 5 customer intent, decided from the customer's own words
+            if not self._intent_ok(oid, target, req):
+                c["proposal"] = {"operation": oid, "target": target, "request": req, "turn": c.get("bubbles", 0)}
+                self.log.append({"tool": oid, "args": req, "ok": False, "code": "CUSTOMER_CONFIRMATION_REQUIRED", "network": False, "ms": 0})
+                return {
+                    "status": "CUSTOMER_CONFIRMATION_REQUIRED",
+                    "instruction": "아직 접수하지 않았다. 고객에게 이 요청 내용(대상·금액 등)으로 진행할지 한 문장으로 묻고, 동의하면 다음 턴에 같은 인자로 다시 호출한다.",
+                }
+        # 7 live switch
         if not self.live_writes:
             self.log.append({"tool": oid, "args": req, "ok": False, "code": "LIVE_POST_DISABLED", "network": False, "ms": 0})
             raise ActionError("LIVE_POST_DISABLED")
         permit = self.client.gate.issue(oid, req)
         receipt = dump(await self._call(oid, req, permit=permit))
-        c["receipts"].append({"operation": oid, "target": target, "request": req, "receipt": receipt})
+        c["receipts"].append({"operation": oid, "target": target, "request": req, "receipt": receipt, "policy_refs": refs if oid != "API-35" else []})
+        c.pop("proposal", None)
         return {"result": receipt, "note": "접수(요청 기록)일 뿐 처리 완료가 아님."}
+
+    def _intent_ok(self, oid, target, req):
+        msgs = self.customer_messages
+        if customer_requested(oid, msgs):
+            return True
+        p = self.case.get("proposal") or {}
+        return (
+            p.get("operation") == oid
+            and p.get("target") == target
+            and p.get("request") == req
+            and p.get("turn", 10**9) < self.case.get("bubbles", 0)
+            and bool(msgs)
+            and is_affirmative(msgs[-1])
+        )
 
     def _known_code(self, code):
         # Compensation coupons (CARE*) are not promotions and may not be returned by API-20;

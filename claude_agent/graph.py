@@ -30,6 +30,9 @@ CORE = """너는 「교동마을 산지직송」 온라인몰의 카카오톡 �
 - 조회·접수는 반드시 도구로 한다. 도구를 부르지 않고 "조회했다/접수했다/이관했다"고 말하지 않는다. 접수 결과(접수번호)가 있을 때만 접수됐다고 안내하고, 접수는 처리 완료가 아님을 혼동시키지 않는다.
 - 회원ID는 서버가 인입 계정으로 자동 지정한다. 다른 회원의 정보는 조회·안내하지 않는다.
 - 도구 오류 LIVE_POST_DISABLED는 실제 접수가 꺼져 있다는 뜻이다. 이때는 접수됐다고 말하지 말고 담당자 확인 후 처리된다고만 안내한다.
+- 접수 도구(POST)에는 policy_refs로 근거 규정 id(sales:5처럼 [관련 지식 후보]·search_knowledge 결과에 보이는 id)를 넣는다.
+- 접수 도구가 CUSTOMER_CONFIRMATION_REQUIRED를 돌려주면 아직 접수되지 않은 것이다. 요청 내용(대상·금액)을 한 문장으로 확인 질문하고 끝낸다.
+- 도구 오류 ACCOUNT_NOT_TRUSTED·LOGIN_ACCOUNT_REQUIRED는 인입 계정 인증을 확인할 수 없다는 뜻이다. 개인 주문 정보를 추측하지 말고 공개 정보 안내와 필요 시 담당자 이관(API-35)만 한다. 비밀번호·인증번호는 요구하지 않는다.
 
 [응답 형식 — 카카오톡 SimpleText 1개 말풍선]
 - 한국어 존댓말, 핵심만 2~5문장, 공백 포함 350자 이내(절대 450자 초과 금지). 마크다운(**, #, 표) 금지. 목록이 꼭 필요하면 줄바꿈과 숫자만.
@@ -177,7 +180,8 @@ class CSGraph:
                 {"로그인": True, "이름": c["account"]["name"]} if (c.get("account") or {}).get("logged_in")
                 else {"로그인": False}
             ),
-            "회원특정": c["member_status"],
+            "계정인증": "신뢰" if c.get("account_trusted") else "미확인(개인 조회·접수 불가)",
+            "회원연결": c["member_status"],
             "회원": c.get("member_profile"),
             "본인주문": c["owned_orders"],
             "타인주문(안내금지)": c["foreign_orders"],
@@ -200,7 +204,7 @@ class CSGraph:
         previous = [h["text"] for h in self.case["history"] if h["role"] == "user"][-1:]
         query = " ".join(previous + [self.inbound.text or ""]).strip()
         refs = self.kb.search(query, limit=4) if query else []
-        knowledge = "\n".join(f"- [{d.title}] {snippet(d, 380)['text']}" for d in refs)
+        knowledge = "\n".join(f"- [{d.id} | {d.title}] {snippet(d, 380)['text']}" for d in refs)
         text = (
             f"[케이스 상태]\n{self._state_view()}\n\n"
             f"[관련 지식 후보]\n{knowledge or '- 없음'}\n\n"

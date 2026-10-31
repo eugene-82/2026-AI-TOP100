@@ -3,7 +3,7 @@
 from cs_agent.client import OPERATIONS
 from cs_agent.models import INPUTS
 
-from .guard import BLOCKED, MEMBER_GETS, MEMBER_POSTS
+from .guard import ALLOWED_POSTS, BLOCKED, MEMBER_GETS, MEMBER_POSTS
 
 HINTS = {
     "API-01": "현재 판매가·판매상태 확인(가격 인하 차액 계산 등).",
@@ -53,14 +53,22 @@ def _flat_schema(oid):
 def tool_specs():
     specs = []
     for oid, op in OPERATIONS.items():
-        if oid in BLOCKED:
+        if oid in BLOCKED or (op["method"] == "POST" and oid not in ALLOWED_POSTS):
             continue
         kind = "조회" if op["method"] == "GET" else "접수(POST, 실제 기록됨)"
+        params = _flat_schema(oid)
+        if op["method"] == "POST" and oid != "API-35":
+            params["properties"]["policy_refs"] = {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "근거 규정 문서 id(예: sales:5, coop:6, promotion-master:5). 서버가 지식 베이스에서 존재를 검증.",
+            }
+            params["required"].append("policy_refs")
         specs.append(
             {
                 "name": oid.replace("-", "_"),
                 "description": f"[{oid} {kind}] {op['summary']}. {HINTS.get(oid, '')}".strip(),
-                "parameters": _flat_schema(oid),
+                "parameters": params,
             }
         )
     specs.append(

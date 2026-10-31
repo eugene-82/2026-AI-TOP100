@@ -61,9 +61,31 @@ async def transcribe(url):
         return None
 
 
-def _open_case(user, inbound, st):
-    """A message carrying case metadata starts a fresh case; otherwise continue the active one."""
-    if inbound.has_metadata and inbound.tc_id:
+def _trusted_payload_account(data):
+    """A login display delivered in a structured webhook field the operator vouches for.
+
+    Kakao's documented bot payload (content/botUserKey/botGroupKey/callbackToken/id) has no
+    member-account field. If the evaluation channel adds one, name it in
+    CS_TRUSTED_ACCOUNT_FIELD after confirming who fills it.
+    """
+    field = os.getenv("CS_TRUSTED_ACCOUNT_FIELD", "")
+    value = data.get(field) if field else None
+    if isinstance(value, str):
+        return case_mod.parse_account(value)
+    if isinstance(value, dict) and value.get("name"):
+        return case_mod.parse_account(f"회원 로그인 · {value['name']} · {value.get('phone', '')}")
+    return None
+
+
+def _open_case(user, inbound, st, data=None, trusted_account=None):
+    """A message carrying case metadata starts a fresh case; otherwise continue the active one.
+
+    Identity has two separate steps: (1) is the login display from a trusted source?
+    (2) which member record does it link to (guard.resolve_member)? Order ownership is a
+    third, per-order step (guard.verify_order).
+    """
+    opening = inbound.has_metadata and inbound.tc_id
+    if opening:
         case = new_case(inbound.tc_id)
     else:
         tc = inbound.tc_id or st.active_tc(user)
@@ -72,9 +94,18 @@ def _open_case(user, inbound, st):
             case = new_case(tc)
     if case is None:
         return None
-    if inbound.account and not case.get("account"):
-        # The channel display is bound once per case; later messages cannot swap identity.
-        case["account"] = inbound.account
+    if not case.get("account"):
+        # Bound once per case; later messages cannot swap identity.
+        payload_account = _trusted_payload_account(data or {})
+        if trusted_account:
+            case.update(account=trusted_account, account_trusted=True, account_source="harness")
+        elif payload_account:
+            case.update(account=payload_account, account_trusted=True, account_source="payload_field")
+        elif inbound.account:
+            # Message text is typed by whoever is chatting: a claim, not authentication,
+            # unless the operator has confirmed the evaluation channel injects it.
+            trust_text = os.getenv("CS_TRUST_CASE_METADATA", "false").lower() == "true" and bool(opening)
+            case.update(account=inbound.account, account_trusted=trust_text, account_source="message_text")
     if inbound.inquiry_date and not case.get("inquiry_date"):
         case["inquiry_date"] = inbound.inquiry_date
     if inbound.media:
@@ -82,7 +113,7 @@ def _open_case(user, inbound, st):
     return case
 
 
-async def handle(text, data, *, llm=None, http=None, kb=None, live_writes=None, now=time.monotonic):
+async def handle(text, data, *, llm=None, http=None, kb=None, live_writes=None, trusted_account=None, now=time.monotonic):
     """Core turn handler. Returns (reply_text, diagnostics)."""
     started = now()
     deadline = started + _deadline_seconds()
@@ -92,7 +123,8 @@ async def handle(text, data, *, llm=None, http=None, kb=None, live_writes=None, 
     inbound = case_mod.parse(text)
     st = store()
     kb = kb or shared()
-    case = _open_case(user, inbound, st)
+    case = _open_case(user, inbound, st, data, trusted_account)
+    log.info("webhook payload keys=%s", sorted(k for k in data if k != "callbackToken"))
     diag = {"tc_id": case and case["tc_id"], "network_calls": [], "trace": []}
     if case is None:
         if not inbound.text:
@@ -116,7 +148,8 @@ async def handle(text, data, *, llm=None, http=None, kb=None, live_writes=None, 
             state_dir = Path(os.getenv("CS_STATE_DIR", str(ROOT / ".state")))
             limiter = CallLimiter(state_dir / "calls.sqlite3", token)
             client = EvalActionClient(token, case["tc_id"], limiter, http=http, deadline=deadline, live_writes=live_writes)
-        guard = ToolGuard(client or _NoClient(), case, kb, live_writes=live_writes)
+        said = [h["text"] for h in case["history"] if h["role"] == "user"] + [inbound.text or ""]
+        guard = ToolGuard(client or _NoClient(), case, kb, live_writes=live_writes, customer_messages=said)
         graph = CSGraph(llm, guard, kb, case, inbound, deadline=deadline)
         reply = await graph.run()
         diag["network_calls"] = guard.log
