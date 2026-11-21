@@ -659,3 +659,27 @@ def test_both_providers_fail_returns_safe_text(env):
     reply, diag = asyncio.run(go())
     assert diag["error"] if "error" in diag else True
     assert "확인되지 않은 처리 결과" in reply and posts(env) == []
+
+
+def test_webhook_without_custom_header_accepts_when_agent_enabled(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import main
+
+    monkeypatch.setenv("CS_AGENT_ENABLED", "true")
+    monkeypatch.setattr(main, "WEBHOOK_HEADER_NAME", "")
+    monkeypatch.setattr(main, "WEBHOOK_HEADER_VALUE", "")
+
+    async def noop(d):
+        return None
+
+    monkeypatch.setattr(main, "handle_message", noop)
+    client = TestClient(main.app)
+    body = {"op": 0, "t": "MESSAGE_CREATE", "d": {"content": "hi", "botUserKey": "u", "callbackToken": "c", "id": "w1"}}
+    assert client.post("/webhook", json=body).status_code == 204
+    monkeypatch.setenv("WEBHOOK_AUTH_REQUIRED", "true")
+    assert client.post("/webhook", json=dict(body, d=dict(body["d"], id="w2"))).status_code == 503
+    # A configured header is still enforced.
+    monkeypatch.setattr(main, "WEBHOOK_HEADER_NAME", "X-Bot-Secret")
+    monkeypatch.setattr(main, "WEBHOOK_HEADER_VALUE", "s")
+    assert client.post("/webhook", json=dict(body, d=dict(body["d"], id="w3")), headers={"X-Bot-Secret": "bad"}).status_code == 401

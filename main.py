@@ -83,11 +83,12 @@ async def health() -> dict:
 
 @app.post("/webhook")
 async def webhook(request: Request) -> Response:
-    if (
-        os.getenv("AGENT_ENABLED", "false").lower() == "true"
-        or os.getenv("CS_AGENT_ENABLED", "false").lower() == "true"
-    ) and (not WEBHOOK_HEADER_NAME or not WEBHOOK_HEADER_VALUE):
-        return Response(status_code=503)
+    if not WEBHOOK_HEADER_NAME or not WEBHOOK_HEADER_VALUE:
+        # The Kakao webhook only carries a custom header if one was registered with it.
+        # Fail closed only when the operator says the header is mandatory.
+        if os.getenv("WEBHOOK_AUTH_REQUIRED", "false").lower() == "true":
+            return Response(status_code=503)
+        log.warning("webhook custom header not configured — accepting without header check")
     if WEBHOOK_HEADER_NAME and not hmac.compare_digest(
         request.headers.get(WEBHOOK_HEADER_NAME, ""), WEBHOOK_HEADER_VALUE
     ):
